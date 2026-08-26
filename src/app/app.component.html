@@ -18,17 +18,19 @@
         @if (authService.isLoggedIn()) {
           <a 
             routerLink="/gestion-portal-propiedades" 
-            class="text-xs font-semibold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+            class="text-xs font-semibold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5"
           >
-            ⚙️ Panel Admin
+            <i class="fa-solid fa-gear"></i>
+            <span>Panel Admin</span>
           </a>
         }
         @else {
           <a 
             routerLink="/contacto" 
-            class="inline-flex items-center justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm hover:shadow-md transition-all"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm hover:shadow-md transition-all"
           >
-            ➕ Quiero publicar Inmueble
+            <i class="fa-solid fa-plus"></i>
+            <span>Quiero publicar Inmueble</span>
           </a>
         }
 
@@ -36,12 +38,12 @@
         <button 
           (click)="toggleDarkMode()" 
           title="Cambiar Modo Claro/Oscuro"
-          class="p-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          class="w-9 h-9 flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
         >
           @if (!isDarkMode) {
-            <span>🌙</span>
+            <i class="fa-solid fa-moon"></i>
           } @else {
-            <span>☀️</span>
+            <i class="fa-solid fa-sun"></i>
           }
         </button>
 

@@ -42,8 +42,8 @@
             
             <!-- 🟢 Enlace de WhatsApp dinámico cargado desde la variable -->
             <a [href]="whatsappUrl" target="_blank" class="w-full flex items-center justify-center gap-2 py-3.5 bg-white text-emerald-700 font-bold rounded-xl shadow-lg hover:scale-105 transition-transform text-sm">
-              <span class="text-lg">💬</span>
-              Contactar por WhatsApp
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>Contactar por WhatsApp</span>
             </a>
           </div>
 
@@ -51,15 +51,15 @@
             <h3 class="font-bold text-slate-800 dark:text-slate-200 mb-4 text-sm">¿Por qué publicar aquí?</h3>
             <ul class="space-y-3 text-xs text-slate-600 dark:text-slate-400">
               <li class="flex items-start gap-2">
-                <span class="text-emerald-500 mt-0.5">✅</span> 
+                <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
                 <span>Tráfico segmentado: conexión directa con estudiantes.</span>
               </li>
               <li class="flex items-start gap-2">
-                <span class="text-emerald-500 mt-0.5">✅</span> 
+                <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
                 <span>Seguridad: filtramos perfiles falsos y estafas.</span>
               </li>
               <li class="flex items-start gap-2">
-                <span class="text-emerald-500 mt-0.5">✅</span> 
+                <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
                 <span>Soporte local en tu ciudad.</span>
               </li>
             </ul>
@@ -72,7 +72,8 @@
             </p>
             <div class="w-full flex flex-col items-center justify-center gap-1.5 px-4 py-3.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl selection:bg-brand-200 selection:text-brand-900 dark:selection:bg-brand-800 dark:selection:text-brand-100">
               <span class="text-brand-600 dark:text-brand-400 font-bold text-sm flex items-center gap-1.5 cursor-default">
-                ✉️ Correo electrónico
+                <i class="fa-solid fa-envelope"></i>
+                <span>Correo electrónico</span>
               </span>
               <span class="text-xs text-base text-slate-800 dark:text-slate-100 font-small tracking-wide break-all">
                 {{ contactEmail }}

@@ -143,6 +143,36 @@ export class PropertyDetailComponent implements OnInit {
 
   // --- Lógica de Galería ---
 
+  touchStartX = 0;
+  touchEndX = 0;
+
+  onTouchStart(event: TouchEvent): void {
+    this.touchStartX = event.changedTouches[0].screenX;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    this.touchEndX = event.changedTouches[0].screenX;
+    this.handleSwipe();
+  }
+
+  handleSwipe(): void {
+    // Solo permitimos hacer swipe si hay más de una imagen
+    if (this.allImages.length <= 1) return;
+
+    const swipeThreshold = 50; // Mínimo de píxeles para que se considere un deslizamiento real
+    const diff = this.touchStartX - this.touchEndX;
+
+    if (Math.abs(diff) > swipeThreshold) {
+      if (diff > 0) {
+        // Deslizó el dedo hacia la izquierda -> Siguiente imagen
+        this.nextImage();
+      } else {
+        // Deslizó el dedo hacia la derecha -> Imagen anterior
+        this.prevImage();
+      }
+    }
+  }
+
   nextImage(): void {
     if (this.selectedImageIndex < this.allImages.length - 1) {
       this.selectedImageIndex++;

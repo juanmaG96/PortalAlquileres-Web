@@ -6,6 +6,7 @@ import { PropertyService } from '../../../../core/services/property.service';
 import { UploadService } from '../../../../core/services/upload.service';
 import { OfferType, PropertyDetail, PropertyType } from '../../../../core/models/property.model';
 import { environment } from '../../../../../environments/environment';
+import imageCompression from 'browser-image-compression';
 
 @Component({
   selector: 'app-property-form',
@@ -111,7 +112,7 @@ export class PropertyFormComponent implements OnInit {
    * Maneja la selección de archivo desde el input type="file"
    * Dispara inmediatamente la subida HTTP POST a /api/upload en Cloudinary
    */
-  onFileSelected(event: Event): void {
+  async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;
 
@@ -122,26 +123,35 @@ export class PropertyFormComponent implements OnInit {
 
     let uploadsCompleted = 0;
     const currentUrls = this.propertyForm.get('imageUrls')?.value || [];
+    
+    const options = { maxSizeMB: 1, maxWidthOrHeight: 1920, useWebWorker: true, fileType: 'image/webp' as const };
 
     // Subimos cada imagen individualmente
-    files.forEach(file => {
-      this.uploadService.uploadImage(file).subscribe({
-        next: (response) => {
-          currentUrls.push(response.url); // Agregamos la URL al arreglo
-          uploadsCompleted++;
-          
-          if (uploadsCompleted === files.length) {
-            this.propertyForm.patchValue({ imageUrls: currentUrls });
-            this.isUploadingImage = false;
+    for (const file of files) {
+      try {
+        const compressedFile = await imageCompression(file, options);
+        this.uploadService.uploadImage(compressedFile).subscribe({
+          next: (response) => {
+            currentUrls.push(response.url); // Agregamos la URL al arreglo
+            uploadsCompleted++;
+            
+            if (uploadsCompleted === files.length) {
+              this.propertyForm.patchValue({ imageUrls: currentUrls });
+              this.isUploadingImage = false;
+            }
+          },
+          error: (err) => {
+            uploadsCompleted++;
+            this.uploadError = 'Error al subir una o más imágenes.';
+            if (uploadsCompleted === files.length) this.isUploadingImage = false;
           }
-        },
-        error: (err) => {
-          uploadsCompleted++;
-          this.uploadError = 'Error al subir una o más imágenes.';
-          if (uploadsCompleted === files.length) this.isUploadingImage = false;
-        }
-      });
-    });
+        });
+      } catch (error) {
+        uploadsCompleted++;
+        this.uploadError = 'Error al comprimir una o más imágenes.';
+        if (uploadsCompleted === files.length) this.isUploadingImage = false;
+      }
+    }
   }
 
   removeImage(index: number): void {

@@ -60,18 +60,6 @@ En la sección **Environment Variables** de Vercel, agrega las siguientes variab
 
 ---
 
-## 📸 Capturas de Pantalla
-
-### 📱 Catálogo Público y Filtros Inmobiliarios
-![Catálogo Público](https://raw.githubusercontent.com/username/repository/main/docs/screenshots/public-marketplace.png)
-
-### 🔐 Panel de Administración - Dashboard CRUD
-![Dashboard de Administración](https://raw.githubusercontent.com/username/repository/main/docs/screenshots/admin-dashboard.png)
-
-### ☁️ Formulario de Publicación y Subida Cloudinary
-![Formulario con Subida Cloudinary](https://raw.githubusercontent.com/username/repository/main/docs/screenshots/property-form-upload.png)
-
----
 
 ## 📄 Licencia
 

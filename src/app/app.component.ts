@@ -2,8 +2,8 @@ import { Component, Inject, PLATFORM_ID, inject, OnInit } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
-import { environment } from '../environments/environment';
 import { AuthService } from './core/services/auth.service';
+import { TenantService } from './core/services/tenant.service';
 
 @Component({
   selector: 'app-root',
@@ -13,14 +13,16 @@ import { AuthService } from './core/services/auth.service';
 })
 export class AppComponent implements OnInit {
   public authService = inject(AuthService);
+  public tenantService = inject(TenantService);
   private titleService = inject(Title);
   private metaService = inject(Meta);
 
-  siteName = environment.whiteLabel.siteName;
-  cityName = environment.whiteLabel.city;
-  provinceName = environment.whiteLabel.province;
-  country = environment.whiteLabel.country;
-  apartmentLabel = environment.whiteLabel.dialect.apartment;
+  get siteName() { return this.tenantService.tenant.siteName; }
+  get cityName() { return this.tenantService.tenant.city; }
+  get provinceName() { return this.tenantService.tenant.province; }
+  get country() { return this.tenantService.tenant.country; }
+  get apartmentLabel() { return this.tenantService.tenant.dialect.apartment; }
+  
   isDarkMode = false;
   isBrowser = false;
 

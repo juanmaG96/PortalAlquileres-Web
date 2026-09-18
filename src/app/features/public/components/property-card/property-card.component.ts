@@ -2,7 +2,7 @@ import { Component, Input, OnInit, Inject, PLATFORM_ID, inject } from '@angular/
 import { CommonModule, isPlatformBrowser, NgOptimizedImage } from '@angular/common';
 import { Router } from '@angular/router';
 import { OfferType, PropertySummary, PropertyType } from '../../../../core/models/property.model';
-import { environment } from '../../../../../environments/environment';
+import { TenantService } from '../../../../core/services/tenant.service';
 
 @Component({
   selector: 'app-property-card',
@@ -14,11 +14,12 @@ export class PropertyCardComponent implements OnInit {
   @Input({ required: true }) property!: PropertySummary;
 
   private router = inject(Router);
+  public tenantService = inject(TenantService);
   
   showShareModal = false;
   copiedToast = false;
   isBrowser = false;
-  siteName = environment.whiteLabel.siteName;
+  get siteName() { return this.tenantService.tenant.siteName; }
   fallbackImage = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';
 
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
@@ -30,7 +31,7 @@ export class PropertyCardComponent implements OnInit {
   get propertyTypeLabel(): string {
     switch (this.property.propertyType) {
       case PropertyType.House: return 'Casa';
-      case PropertyType.Apartment: return environment.whiteLabel.dialect.apartment;
+      case PropertyType.Apartment: return this.tenantService.tenant.dialect.apartment;
       case PropertyType.Commercial: return 'Comercial';
       case PropertyType.Land: return 'Terreno';
       case PropertyType.Room: return 'Habitación';
@@ -79,7 +80,7 @@ export class PropertyCardComponent implements OnInit {
     if (this.property.latitude && this.property.longitude) {
       return `https://www.google.com/maps/search/?api=1&query=${this.property.latitude},${this.property.longitude}`;
     }
-    const escapedAddr = encodeURIComponent(`${this.property.address}, ${this.property.city}, Uruguay`);
+    const escapedAddr = encodeURIComponent(`${this.property.address}, ${this.property.city}, ${this.tenantService.tenant.country}`);
     return `https://www.google.com/maps/search/?api=1&query=${escapedAddr}`;
   }
 

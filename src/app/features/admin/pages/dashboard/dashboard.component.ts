@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { PropertyService } from '../../../../core/services/property.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { PropertySummary, PropertyType } from '../../../../core/models/property.model';
-import { environment } from '../../../../../environments/environment';
+import { TenantService } from '../../../../core/services/tenant.service';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -16,13 +16,14 @@ export class DashboardComponent implements OnInit {
   public authService = inject(AuthService);
   private propertyService = inject(PropertyService);
   private router = inject(Router);
+  public tenantService = inject(TenantService);
 
   properties: PropertySummary[] = [];
   loading = true;
   error: string | null = null;
   actionMessage: string | null = null;
 
-  cityName = environment.whiteLabel.city;
+  get cityName() { return this.tenantService.tenant.city; }
   currentTab: 'active' | 'trash' = 'active';
 
   ngOnInit(): void {
@@ -72,7 +73,7 @@ export class DashboardComponent implements OnInit {
   getPropertyTypeLabel(type: PropertyType): string {
     switch (type) {
       case PropertyType.House: return 'Casa';
-      case PropertyType.Apartment: return 'Apartamento';
+      case PropertyType.Apartment: return this.tenantService.tenant.dialect.apartment;
       case PropertyType.Commercial: return 'Comercial';
       case PropertyType.Land: return 'Terreno';
       case PropertyType.Room: return 'Habitación';

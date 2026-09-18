@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { environment } from '../../../../environments/environment';
+import { TenantService } from '../../../core/services/tenant.service';
 
 @Component({
   selector: 'app-contact',
@@ -10,8 +10,9 @@ import { environment } from '../../../../environments/environment';
   templateUrl: './contact.component.html'
 })
 export class ContactComponent implements OnInit {
-  apartmentLabel = environment.whiteLabel.dialect.apartment;
-  cityName = environment.whiteLabel.city;
+  public tenantService = inject(TenantService);
+  get apartmentLabel() { return this.tenantService.tenant.dialect.apartment; }
+  get cityName() { return this.tenantService.tenant.city; }
   
   private sanitizer = inject(DomSanitizer);
   public safeTallyUrl!: SafeResourceUrl; 
@@ -20,13 +21,13 @@ export class ContactComponent implements OnInit {
   public contactEmail!: string; 
 
   ngOnInit() {
-    const formId = environment.whiteLabel.tallyFormId;
+    const formId = this.tenantService.tenant.tallyFormId;
     const rawUrl = `https://tally.so/r/${formId}?transparentBackground=1`;
     this.safeTallyUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
 
-    const phone = environment.whiteLabel.whatsappNumber;
+    const phone = this.tenantService.tenant.whatsappNumber;
     this.whatsappUrl = `https://wa.me/${phone}?text=Hola,%20quiero%20publicar%20mi%20inmueble`;
 
-    this.contactEmail = environment.whiteLabel.contactEmail;
+    this.contactEmail = this.tenantService.tenant.contactEmail;
   }
 }

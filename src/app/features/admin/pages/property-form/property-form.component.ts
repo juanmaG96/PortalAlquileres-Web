@@ -5,7 +5,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { PropertyService } from '../../../../core/services/property.service';
 import { UploadService } from '../../../../core/services/upload.service';
 import { OfferType, PropertyDetail, PropertyType } from '../../../../core/models/property.model';
-import { environment } from '../../../../../environments/environment';
+import { TenantService } from '../../../../core/services/tenant.service';
 import imageCompression from 'browser-image-compression';
 
 @Component({
@@ -20,6 +20,7 @@ export class PropertyFormComponent implements OnInit {
   private uploadService = inject(UploadService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private tenantService = inject(TenantService);
 
   propertyForm!: FormGroup;
   isEditMode = false;
@@ -30,17 +31,10 @@ export class PropertyFormComponent implements OnInit {
   successMessage: string | null = null;
   uploadError: string | null = null;
 
-  defaultCity = environment.whiteLabel.city;
-  apartamentLabel = environment.whiteLabel.dialect.apartment;
+  get defaultCity() { return this.tenantService.tenant.city; }
+  get apartamentLabel() { return this.tenantService.tenant.dialect.apartment; }
 
-  propertyTypes = [
-    { value: PropertyType.House, label: 'Casa' },
-    { value: PropertyType.Apartment, label: this.apartamentLabel },
-    { value: PropertyType.Commercial, label: 'Local Comercial' },
-    { value: PropertyType.Land, label: 'Terreno' },
-    { value: PropertyType.Room, label: 'Habitación' },
-    { value: PropertyType.Residence, label: 'Residencia' }
-  ];
+  propertyTypes: {value: PropertyType, label: string}[] = [];
 
   offerTypes = [
     { value: OfferType.Rent, label: 'En Alquiler (Oferta)' },
@@ -51,10 +45,10 @@ export class PropertyFormComponent implements OnInit {
     { value: 'UYU', label: '$ (UYU)' },
     { value: 'ARS', label: '$ (ARS)' },
     { value: 'USD', label: 'U$S (USD)' }
-    
   ];
 
   ngOnInit(): void {
+    this.setupPropertyTypes();
     this.initForm();
 
     this.propertyId = this.route.snapshot.paramMap.get('id');
@@ -64,16 +58,38 @@ export class PropertyFormComponent implements OnInit {
     }
   }
 
+  private setupPropertyTypes(): void {
+    const isPaysandu = this.tenantService.tenant.id === 'paysandu';
+    
+    if (isPaysandu) {
+      this.propertyTypes = [
+        { value: PropertyType.House, label: 'Casa' },
+        { value: PropertyType.Apartment, label: this.apartamentLabel },
+        { value: PropertyType.Room, label: 'Habitación' },
+        { value: PropertyType.Residence, label: 'Residencia' }
+      ];
+    } else {
+      this.propertyTypes = [
+        { value: PropertyType.House, label: 'Casa' },
+        { value: PropertyType.Apartment, label: this.apartamentLabel },
+        { value: PropertyType.Commercial, label: 'Local Comercial' },
+        { value: PropertyType.Land, label: 'Terreno' },
+        { value: PropertyType.Room, label: 'Habitación' },
+        { value: PropertyType.Residence, label: 'Residencia' }
+      ];
+    }
+  }
+
   private initForm(): void {
     this.propertyForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(150)]],
       description: ['', [Validators.required, Validators.minLength(10)]],
       price: [null, [Validators.required, Validators.min(1)]],
-      currency: ['UYU', [Validators.required]],
+      currency: [this.tenantService.tenant.defaultCurrency === '$' ? 'UYU' : 'ARS', [Validators.required]],
       rooms: [1, [Validators.required, Validators.min(0)]],
       propertyType: [PropertyType.House, [Validators.required]],
       offerType: [OfferType.Rent, [Validators.required]],
-      city: [this.defaultCity, [Validators.required]],
+      city: [{ value: this.defaultCity, disabled: true }, [Validators.required]],
       address: ['', [Validators.required]],
       contactPhone: ['', [Validators.required, Validators.pattern(/^[\d\s\+\-]{8,15}$/)]],
       imageUrls: [[]],
@@ -92,7 +108,7 @@ export class PropertyFormComponent implements OnInit {
           rooms: property.rooms,
           propertyType: property.propertyType,
           offerType: property.offerType,
-          city: property.city,
+          city: property.city, // The field is disabled so it shouldn't matter but this sets the visible value
           address: property.address,
           contactPhone: property.contactPhone,
           imageUrls: property.imageUrls && property.imageUrls.length > 0 
@@ -126,11 +142,14 @@ export class PropertyFormComponent implements OnInit {
     
     const options = { maxSizeMB: 1, maxWidthOrHeight: 1920, useWebWorker: true, fileType: 'image/webp' as const };
 
+    const cityForUpload = this.tenantService.tenant.city;
+    const propertyIdForUpload = this.propertyId || 'temp_property';
+
     // Subimos cada imagen individualmente
     for (const file of files) {
       try {
         const compressedFile = await imageCompression(file, options);
-        this.uploadService.uploadImage(compressedFile).subscribe({
+        this.uploadService.uploadImage(compressedFile, cityForUpload, propertyIdForUpload).subscribe({
           next: (response) => {
             currentUrls.push(response.url); // Agregamos la URL al arreglo
             uploadsCompleted++;
@@ -171,7 +190,8 @@ export class PropertyFormComponent implements OnInit {
     this.errorMessage = null;
     this.successMessage = null;
 
-    const formValues = this.propertyForm.value;
+    // Use getRawValue() to include disabled fields like city
+    const formValues = this.propertyForm.getRawValue();
     
     const payload: Partial<PropertyDetail> = {
       title: formValues.title,
@@ -190,7 +210,6 @@ export class PropertyFormComponent implements OnInit {
 
     if (this.isEditMode && this.propertyId) {
       payload.id = this.propertyId;
-      
     }
 
     const request$ = this.isEditMode 

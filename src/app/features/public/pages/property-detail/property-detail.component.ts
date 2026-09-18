@@ -3,7 +3,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PropertyService } from '../../../../core/services/property.service';
 import { PropertyDetail, PropertyType, OfferType } from '../../../../core/models/property.model';
-import { environment } from '../../../../../environments/environment';
+import { TenantService } from '../../../../core/services/tenant.service';
 
 @Component({
   selector: 'app-property-detail',
@@ -14,6 +14,7 @@ import { environment } from '../../../../../environments/environment';
 export class PropertyDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private propertyService = inject(PropertyService);
+  public tenantService = inject(TenantService);
 
   @ViewChild('detailMapContainer') detailMapContainer?: ElementRef;
 
@@ -25,7 +26,7 @@ export class PropertyDetailComponent implements OnInit {
   selectedImageIndex = 0;
   leafletMap: any = null;
   isBrowser = false;
-  siteName = environment.whiteLabel.siteName;
+  get siteName() { return this.tenantService.tenant.siteName; }
   fallbackImage = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80';
 
   // --- Lógica del Modal de Compartir ---
@@ -99,7 +100,7 @@ export class PropertyDetailComponent implements OnInit {
     if (!this.property) return '';
     switch (this.property.propertyType) {
       case PropertyType.House: return 'Casa';
-      case PropertyType.Apartment: return environment.whiteLabel.dialect.apartment;
+      case PropertyType.Apartment: return this.tenantService.tenant.dialect.apartment;
       case PropertyType.Commercial: return 'Comercial';
       case PropertyType.Land: return 'Terreno';
       case PropertyType.Room: return 'Habitación';
@@ -137,7 +138,7 @@ export class PropertyDetailComponent implements OnInit {
     if (this.property.latitude && this.property.longitude) {
       return `https://www.google.com/maps/search/?api=1&query=${this.property.latitude},${this.property.longitude}`;
     }
-    const escapedAddr = encodeURIComponent(`${this.property.address}, ${this.property.city}, ${environment.whiteLabel.province}, ${environment.whiteLabel.country}`);
+    const escapedAddr = encodeURIComponent(`${this.property.address}, ${this.property.city}, ${this.tenantService.tenant.province}, ${this.tenantService.tenant.country}`);
     return `https://www.google.com/maps/search/?api=1&query=${escapedAddr}`;
   }
 

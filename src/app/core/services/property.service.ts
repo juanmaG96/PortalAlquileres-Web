@@ -3,12 +3,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PagedResult, PropertyDetail, PropertySearchFilter, PropertySummary } from '../models/property.model';
+import { TenantService } from './tenant.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PropertyService {
   private http = inject(HttpClient);
+  private tenantService = inject(TenantService);
   private apiUrl = `${environment.apiUrl}/properties`;
 
   getProperties(filter: PropertySearchFilter): Observable<PagedResult<PropertySummary>> {
@@ -17,7 +19,7 @@ export class PropertyService {
       .set('pageSize', filter.pageSize.toString());
 
     // Inject instance city by default if not set
-    const city = filter.city || environment.whiteLabel.city;
+    const city = filter.city || this.tenantService.tenant.city;
     params = params.set('city', city);
 
     if (filter.propertyType !== undefined && filter.propertyType !== null) {
@@ -60,7 +62,7 @@ export class PropertyService {
       .set('page', filter.page.toString())
       .set('pageSize', filter.pageSize.toString());
 
-    const city = filter.city || environment.whiteLabel.city;
+    const city = filter.city || this.tenantService.tenant.city;
     params = params.set('city', city);
 
     if (filter.propertyType) params = params.set('propertyType', filter.propertyType.toString());

@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PropertyService } from '../../../../core/services/property.service';
 import { PagedResult, PropertySearchFilter, PropertySummary } from '../../../../core/models/property.model';
 import { SearchBarComponent } from '../../components/search-bar/search-bar.component';
 import { PropertyCardComponent } from '../../components/property-card/property-card.component';
-import { environment } from '../../../../../environments/environment';
+import { TenantService } from '../../../../core/services/tenant.service';
 
 @Component({
   selector: 'app-search-page',
@@ -13,12 +13,13 @@ import { environment } from '../../../../../environments/environment';
   templateUrl: './search-page.component.html'
 })
 export class SearchPageComponent implements OnInit {
+  public tenantService = inject(TenantService);
   results: PagedResult<PropertySummary> | null = null;
   loading = false;
   error: string | null = null;
 
   activeFilter: PropertySearchFilter = {
-    city: environment.whiteLabel.city,
+    city: this.tenantService.tenant.city,
     propertyType: null,
     offerType: null,
     keyword: '',
@@ -26,9 +27,9 @@ export class SearchPageComponent implements OnInit {
     pageSize: 12
   };
 
-  cityName = environment.whiteLabel.city;
-  siteName = environment.whiteLabel.siteName;
-  apartmentLabel = environment.whiteLabel.dialect.apartments;
+  get cityName() { return this.tenantService.tenant.city; }
+  get siteName() { return this.tenantService.tenant.siteName; }
+  get apartmentLabel() { return this.tenantService.tenant.dialect.apartments; }
 
   constructor(private propertyService: PropertyService) {}
 

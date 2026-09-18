@@ -1,10 +1,10 @@
-import { Component, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { PropertySearchFilter, PropertyType } from '../../../../core/models/property.model';
-import { environment } from '../../../../../environments/environment';
+import { TenantService } from '../../../../core/services/tenant.service';
 
 @Component({
   selector: 'app-search-bar',
@@ -16,23 +16,18 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   @Output() filterChanged = new EventEmitter<Partial<PropertySearchFilter>>();
 
   searchForm!: FormGroup;
+  private tenantService = inject(TenantService);
 
-  propertyTypes = [
-    { value: null, label: 'Todas las categorías' },
-    { value: PropertyType.House, label: 'Casa' },
-    { value: PropertyType.Apartment, label: environment.whiteLabel.dialect.apartment },
-    // { value: PropertyType.Commercial, label: 'Comercial / Local' },
-    // { value: PropertyType.Land, label: 'Terreno' },
-    { value: PropertyType.Room, label: 'Habitación' },
-    { value: PropertyType.Residence, label: 'Residencia' }
-  ];
+  propertyTypes: {value: PropertyType | null, label: string}[] = [];
 
-  defaultCity = environment.whiteLabel.city;
+  get defaultCity() { return this.tenantService.tenant.city; }
   private destroy$ = new Subject<void>();
 
   constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
+    this.setupPropertyTypes();
+    
     this.searchForm = this.fb.group({
       location: [this.defaultCity],
       propertyType: [null],
@@ -50,6 +45,22 @@ export class SearchBarComponent implements OnInit, OnDestroy {
       .subscribe(values => {
         this.emitFilter(values);
       });
+  }
+
+  private setupPropertyTypes(): void {
+    const isPaysandu = this.tenantService.tenant.id === 'paysandu';
+    
+    this.propertyTypes = [
+      { value: null, label: 'Todas las categorías' },
+      { value: PropertyType.House, label: 'Casa' },
+      { value: PropertyType.Apartment, label: this.tenantService.tenant.dialect.apartment },
+      { value: PropertyType.Room, label: 'Habitación' },
+      { value: PropertyType.Residence, label: 'Residencia' }
+    ];
+
+    if (!isPaysandu) {
+      this.propertyTypes.splice(3, 0, { value: PropertyType.Commercial, label: 'Local Comercial' }, { value: PropertyType.Land, label: 'Terreno' });
+    }
   }
 
   onSearchSubmit(): void {

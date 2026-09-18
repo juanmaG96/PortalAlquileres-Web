@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
-import { environment } from '../../../../../environments/environment';
+import { TenantService } from '../../../../core/services/tenant.service';
 
 @Component({
   selector: 'app-login',
@@ -16,9 +16,10 @@ export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  public tenantService = inject(TenantService);
 
-  siteName = environment.whiteLabel.siteName;
-  cityName = environment.whiteLabel.city;
+  get siteName() { return this.tenantService.tenant.siteName; }
+  get cityName() { return this.tenantService.tenant.city; }
 
   loginForm: FormGroup = this.fb.group({
     username: ['', [Validators.required]],

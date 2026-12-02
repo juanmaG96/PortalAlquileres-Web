@@ -1,75 +1,179 @@
-<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md hover:shadow-lg rounded-2xl p-4 md:p-6 transition-all">
-  <form [formGroup]="searchForm" (ngSubmit)="onSearchSubmit()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-    
-    <!-- Lugar / Ciudad -->
-    <!-- <div class="flex flex-col gap-1.5">
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        📍 Lugar
-      </label>
-      <input 
-        type="text" 
-        formControlName="location" 
-        placeholder="Ej. Paysandú, Centro..."
-        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
-      />
-    </div> -->
+<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md rounded-2xl p-3.5 sm:p-5 transition-all">
+  <form [formGroup]="searchForm" (ngSubmit)="onSearchSubmit()" class="space-y-3">
 
-    <!-- Categoría -->
-    <div class="flex flex-col gap-1.5">
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-        <i class="fa-solid fa-house text-brand-600"></i>
-        <span>Categoría</span>
-      </label>
-      <select 
-        formControlName="propertyType"
-        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
-      >
-        @for (item of propertyTypes; track item.value) {
-          <option [value]="item.value">{{ item.label }}</option>
+    <!-- Row 1: Primary Search Input + Mobile Filter Drawer Toggle -->
+    <div class="flex items-center gap-2">
+      <div class="relative flex-1">
+        <label for="search-keyword" class="sr-only">Buscar por barrio, dirección o palabra clave</label>
+        <i class="fa-solid fa-magnifying-glass text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none" aria-hidden="true"></i>
+        <input
+          id="search-keyword"
+          type="text"
+          formControlName="keyword"
+          placeholder="Buscar por barrio, calle o cercanía..."
+          class="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
+        />
+        @if (hasKeyword) {
+          <button
+            type="button"
+            aria-label="Borrar texto de búsqueda"
+            (click)="clearKeyword()"
+            class="w-10 h-10 absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+          </button>
         }
-      </select>
-    </div>
+      </div>
 
-    <!-- Precio Máximo -->
-    <div class="flex flex-col gap-1.5">
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-        <i class="fa-solid fa-money-bill-wave text-brand-600"></i>
-        <span>Precio Máximo</span>
-      </label>
-      <input 
-        type="number" 
-        formControlName="maxPrice" 
-        placeholder="$"
-        min="0"
-        step="1000"
-        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
-      />
-    </div>
-
-    <!-- Palabra clave -->
-    <div class="flex flex-col gap-1.5">
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-        <i class="fa-solid fa-magnifying-glass text-brand-600"></i>
-        <span>Buscar</span>
-      </label>
-      <input 
-        type="text" 
-        formControlName="keyword"
-        placeholder="Zona, barrio, calle, cant. dormitorios..." 
-        
-        class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
-      />
-    </div>
-
-    <!-- Botón de Buscar -->
-    <div>
-      <button 
-        type="submit"
-        class="w-full min-h-[44px] bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 text-white font-semibold rounded-xl text-sm shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+      <!-- Mobile Secondary Filters Toggle (< md) -->
+      <button
+        type="button"
+        (click)="toggleMobileFilters()"
+        [attr.aria-expanded]="mobileFiltersOpen"
+        aria-controls="secondary-filters-panel"
+        [ngClass]="mobileFiltersOpen || secondaryFiltersCount > 0
+          ? 'bg-brand-50 dark:bg-brand-950/50 border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300'
+          : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'"
+        class="md:hidden min-h-[44px] px-3.5 border rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <i class="fa-solid fa-sliders text-xs" aria-hidden="true"></i>
+        <span>Filtros</span>
+        @if (secondaryFiltersCount > 0) {
+          <span class="min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center tabular-nums">
+            {{ secondaryFiltersCount }}
+          </span>
+        }
+      </button>
+
+      <!-- Desktop Primary Submit (>= md) -->
+      <button
+        type="submit"
+        class="hidden md:inline-flex min-h-[44px] px-5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-sm hover:shadow transition-all items-center justify-center gap-2 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+      >
+        <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
         <span>Buscar</span>
       </button>
+    </div>
+
+    <!-- Row 2: Quick Horizontal Category Chips -->
+    <div role="group" aria-label="Filtrar rápidamente por tipo de propiedad" class="flex items-center gap-2 overflow-x-auto scrollbar-thin pb-1 -mx-1 px-1">
+      @for (item of propertyTypes; track item.value) {
+        <button
+          type="button"
+          (click)="selectCategoryChip(item.value)"
+          [attr.aria-pressed]="selectedPropertyType === item.value"
+          [ngClass]="selectedPropertyType === item.value
+            ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+            : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-600 hover:text-brand-700 dark:hover:text-brand-300'"
+          class="min-h-[40px] px-3.5 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <i [class]="item.icon + ' text-[11px]'" aria-hidden="true"></i>
+          <span>{{ item.shortLabel }}</span>
+        </button>
+      }
+
+      @if (hasActiveFilters) {
+        <button
+          type="button"
+          (click)="resetFilters()"
+          class="md:hidden min-h-[40px] px-3 py-1.5 rounded-full border border-rose-200 dark:border-rose-800/80 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        >
+          <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
+          <span>Limpiar</span>
+        </button>
+      }
+    </div>
+
+    <!-- Row 3: Collapsible Secondary Filters on Mobile / Always Visible Grid on Desktop -->
+    <div
+      id="secondary-filters-panel"
+      [ngClass]="mobileFiltersOpen ? 'grid animate-fade-in' : 'hidden md:grid'"
+      class="grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 items-end"
+    >
+      <!-- Categoría Select -->
+      <div class="flex flex-col gap-1.5 md:col-span-4">
+        <label for="search-category" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-house text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
+          <span>Categoría</span>
+        </label>
+        <select
+          id="search-category"
+          formControlName="propertyType"
+          class="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
+        >
+          @for (item of propertyTypes; track item.value) {
+            <option [ngValue]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Dormitorios Select -->
+      <div class="flex flex-col gap-1.5 md:col-span-4">
+        <label for="search-rooms" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-bed text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
+          <span>Dormitorios</span>
+        </label>
+        <select
+          id="search-rooms"
+          formControlName="rooms"
+          class="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
+        >
+          @for (room of roomOptions; track room.value) {
+            <option [ngValue]="room.value">{{ room.label }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Precio Máximo -->
+      <div class="flex flex-col gap-1.5 sm:col-span-2 md:col-span-4">
+        <div class="flex items-center justify-between">
+          <label for="search-max-price" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-money-bill-wave text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
+            <span>Precio Máx. ({{ currencyHint }})</span>
+          </label>
+
+          @if (hasActiveFilters) {
+            <button
+              type="button"
+              (click)="resetFilters()"
+              class="hidden md:inline-flex text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"
+            >
+              <i class="fa-solid fa-rotate-left text-[10px]" aria-hidden="true"></i>
+              <span>Limpiar filtros</span>
+            </button>
+          }
+        </div>
+        <input
+          id="search-max-price"
+          type="number"
+          formControlName="maxPrice"
+          placeholder="Sin tope mensual"
+          min="0"
+          step="1000"
+          class="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400 tabular-nums"
+        />
+      </div>
+
+      <!-- Mobile Actions inside Drawer -->
+      <div class="sm:col-span-2 flex items-center gap-2 md:hidden pt-1">
+        @if (hasActiveFilters) {
+          <button
+            type="button"
+            (click)="resetFilters()"
+            class="min-h-[44px] px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded-xl text-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            <span>Limpiar</span>
+          </button>
+        }
+        <button
+          type="submit"
+          class="flex-1 min-h-[44px] bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-sm transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <i class="fa-solid fa-check" aria-hidden="true"></i>
+          <span>Ver resultados</span>
+        </button>
+      </div>
     </div>
 
   </form>

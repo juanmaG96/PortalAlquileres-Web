@@ -1,33 +1,90 @@
-<div class="max-w-7xl mx-auto px-4 py-6 pb-28 lg:pb-10 space-y-8 animate-fade-in">
+<div class="max-w-7xl mx-auto px-4 py-6 pb-28 lg:pb-10 space-y-6 sm:space-y-8 animate-fade-in">
 
   <!-- Breadcrumb Navigation -->
   <nav aria-label="Ruta de navegación" class="flex items-center text-xs text-slate-500 dark:text-slate-400 gap-2">
-    <a routerLink="/" class="min-h-[36px] inline-flex items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Inicio</a>
+    <a routerLink="/" class="min-h-[44px] inline-flex items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Inicio</a>
     <span aria-hidden="true">/</span>
-    <a routerLink="/" class="min-h-[36px] inline-flex items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Propiedades</a>
+    <a routerLink="/" class="min-h-[44px] inline-flex items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Propiedades</a>
     <span aria-hidden="true">/</span>
-    <span class="text-slate-900 dark:text-slate-200 font-medium truncate max-w-xs md:max-w-md">
+    <span class="text-slate-900 dark:text-slate-200 font-medium truncate max-w-[180px] sm:max-w-xs md:max-w-md">
       {{ property?.title || 'Detalle' }}
     </span>
   </nav>
 
-  <!-- Loading State -->
+  <!-- Structural Anti-CLS Loading Skeleton -->
   @if (loading) {
-    <div class="flex flex-col items-center justify-center py-20 gap-4">
-      <div class="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-      <p class="text-sm font-medium text-slate-600 dark:text-slate-400">Cargando información del inmueble...</p>
+    <div aria-busy="true" aria-label="Cargando información del inmueble" class="space-y-8 animate-pulse">
+      <!-- Top Header Skeleton -->
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-3 flex-1">
+          <div class="flex gap-2">
+            <div class="h-6 w-20 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+            <div class="h-6 w-24 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+          </div>
+          <div class="h-8 bg-slate-200 dark:bg-slate-800 rounded-xl w-3/4 max-w-lg"></div>
+          <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/2 max-w-xs"></div>
+        </div>
+        <div class="space-y-2 md:items-end flex flex-col border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800 pt-4 md:pt-0 md:pl-6">
+          <div class="h-3 w-28 bg-slate-200 dark:bg-slate-800 rounded"></div>
+          <div class="h-9 w-36 bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
+        </div>
+      </div>
+
+      <!-- Gallery Skeleton -->
+      <div class="w-full h-[360px] md:h-[500px] bg-slate-200 dark:bg-slate-800 rounded-3xl"></div>
+
+      <!-- Two Column Layout Skeleton -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-8">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="h-5 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              @for (s of [1, 2, 3, 4]; track s) {
+                <div class="h-24 bg-slate-100 dark:bg-slate-800/80 rounded-xl"></div>
+              }
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="h-5 w-52 bg-slate-200 dark:bg-slate-800 rounded"></div>
+            <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-full"></div>
+            <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-11/12"></div>
+            <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
+          </div>
+        </div>
+        <div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="h-6 w-40 mx-auto bg-slate-200 dark:bg-slate-800 rounded"></div>
+            <div class="h-12 w-full bg-slate-200 dark:bg-slate-800 rounded-2xl"></div>
+            <div class="h-12 w-full bg-slate-100 dark:bg-slate-800/70 rounded-xl"></div>
+            <div class="h-11 w-full bg-slate-100 dark:bg-slate-800/70 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
     </div>
   }
 
   <!-- Error State -->
   @if (error && !loading) {
-    <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl p-8 text-center max-w-lg mx-auto my-12">
-      <i class="fa-solid fa-triangle-exclamation text-4xl text-rose-500"></i>
-      <h3 class="text-lg font-bold text-rose-800 dark:text-rose-200 mt-2">Error al cargar la propiedad</h3>
-      <p class="text-xs text-rose-600 dark:text-rose-300 mt-1">{{ error }}</p>
-      <a routerLink="/" class="mt-4 inline-block px-5 py-2.5 bg-rose-600 text-white font-semibold text-xs rounded-xl shadow hover:bg-rose-700 transition-colors">
-        Volver al listado
-      </a>
+    <div role="alert" class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl p-8 text-center max-w-lg mx-auto my-12 space-y-4">
+      <i class="fa-solid fa-triangle-exclamation text-4xl text-rose-500" aria-hidden="true"></i>
+      <div>
+        <h3 class="text-lg font-bold text-rose-800 dark:text-rose-200">No pudimos cargar la propiedad</h3>
+        <p class="text-xs text-rose-600 dark:text-rose-300 mt-1">{{ error }}</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button
+          type="button"
+          (click)="retryLoad()"
+          class="min-h-[44px] px-5 py-2.5 bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 font-semibold text-xs rounded-xl hover:bg-rose-100/60 dark:hover:bg-slate-800 transition-colors inline-flex items-center gap-2 cursor-pointer"
+        >
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+          <span>Reintentar</span>
+        </button>
+        <a routerLink="/" class="min-h-[44px] px-5 py-2.5 bg-rose-600 text-white font-semibold text-xs rounded-xl shadow hover:bg-rose-700 transition-colors inline-flex items-center gap-2">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span>Volver al listado</span>
+        </a>
+      </div>
     </div>
   }
 
@@ -36,7 +93,7 @@
     <div class="space-y-8">
 
       <!-- Top Header: Title, Price & Badges -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2">
             @if (property.isVerified) {
@@ -51,7 +108,7 @@
                 <span>Destacado</span>
               </span>
             }
-            <span 
+            <span
               [ngClass]="isDemand ? 'bg-amber-600/90 text-white' : 'bg-brand-600 text-white'"
               class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-lg shadow-sm"
             >
@@ -67,8 +124,8 @@
           </h1>
 
           <p class="text-xs md:text-sm text-slate-600 dark:text-slate-400 flex items-center gap-1.5 font-medium">
-            <i class="fa-solid fa-location-dot text-brand-600 shrink-0"></i>
-            {{ property.address }}, {{ property.city }}
+            <i class="fa-solid fa-location-dot text-brand-600 dark:text-brand-400 shrink-0" aria-hidden="true"></i>
+            <span>{{ property.address }}, {{ property.city }}</span>
           </p>
         </div>
 
@@ -83,57 +140,82 @@
 
       <!-- Image Gallery Carousel Component -->
       <div class="space-y-3">
-        <!-- Main Featured Photo View -->
-        <div class="relative w-full h-[360px] md:h-[500px] bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-200/80 dark:border-slate-800 group"
-            (touchstart)="onTouchStart($event)"
-            (touchend)="onTouchEnd($event)">
-          <img 
-            [src]="currentImage" 
-            [alt]="property.title" 
+        <!-- Main Featured Photo View (with subtle blurred ambient backdrop for vertical phone photos) -->
+        <div
+          class="relative w-full h-[340px] sm:h-[420px] md:h-[500px] bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-200/80 dark:border-slate-800 group"
+          (touchstart)="onTouchStart($event)"
+          (touchend)="onTouchEnd($event)"
+        >
+          <!-- Ambient Blurred Backdrop -->
+          <img
+            [src]="currentImage"
+            alt=""
+            aria-hidden="true"
+            class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-40 pointer-events-none select-none"
+          />
+
+          <!-- Crisp Foreground Image -->
+          <img
+            [src]="currentImage"
+            [alt]="property.title"
             (click)="openImageModal()"
-            class="w-full h-full object-contain transition-all duration-300 cursor-pointer hover:scale-[1.02] select-none"
+            class="relative z-10 w-full h-full object-contain transition-transform duration-300 cursor-zoom-in select-none"
           />
 
           <!-- Gallery Arrows (>= 44x44px) -->
           @if (allImages.length > 1) {
-            <button 
+            <button
               type="button"
               aria-label="Imagen anterior"
               (click)="prevImage()"
-              class="w-11 h-11 flex items-center justify-center absolute left-3 md:left-4 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white backdrop-blur-md transition-all opacity-90 group-hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              class="z-20 w-11 h-11 flex items-center justify-center absolute left-3 md:left-4 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white backdrop-blur-md transition-all opacity-90 group-hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
               title="Imagen anterior"
             >
               <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
             </button>
 
-            <button 
+            <button
               type="button"
               aria-label="Siguiente imagen"
               (click)="nextImage()"
-              class="w-11 h-11 flex items-center justify-center absolute right-3 md:right-4 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white backdrop-blur-md transition-all opacity-90 group-hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              class="z-20 w-11 h-11 flex items-center justify-center absolute right-3 md:right-4 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white backdrop-blur-md transition-all opacity-90 group-hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
               title="Siguiente imagen"
             >
               <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
           }
 
+          <!-- Expand Lightbox Button -->
+          <button
+            type="button"
+            (click)="openImageModal()"
+            aria-label="Ver galería en pantalla completa"
+            class="z-20 min-h-[40px] absolute bottom-3.5 left-3.5 bg-slate-950/70 hover:bg-slate-950 backdrop-blur-md text-white text-xs font-semibold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+          >
+            <i class="fa-solid fa-expand text-xs" aria-hidden="true"></i>
+            <span>Ampliar</span>
+          </button>
+
           <!-- Counter Indicator -->
-          <div class="absolute bottom-4 right-4 bg-slate-950/70 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-            <i class="fa-solid fa-camera"></i>
+          <div class="z-20 absolute bottom-3.5 right-3.5 bg-slate-950/70 backdrop-blur-md text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 tabular-nums pointer-events-none">
+            <i class="fa-solid fa-camera" aria-hidden="true"></i>
             <span>{{ selectedImageIndex + 1 }} / {{ allImages.length }}</span>
           </div>
         </div>
 
         <!-- Thumbnail Selector Row -->
         @if (allImages.length > 1) {
-          <div class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin">
+          <div role="list" aria-label="Miniaturas de la propiedad" class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin pt-1 px-0.5">
             @for (img of allImages; track img; let i = $index) {
-              <button 
+              <button
+                type="button"
                 (click)="selectImage(i)"
-                [ngClass]="i === selectedImageIndex ? 'ring-4 ring-brand-500 opacity-100 scale-105' : 'opacity-60 hover:opacity-100'"
-                class="relative w-24 h-20 rounded-xl overflow-hidden shrink-0 transition-all cursor-pointer border border-slate-200 dark:border-slate-800"
+                [attr.aria-label]="'Ver foto ' + (i + 1) + ' de ' + allImages.length"
+                [attr.aria-current]="i === selectedImageIndex ? 'true' : null"
+                [ngClass]="i === selectedImageIndex ? 'ring-2 ring-brand-500 opacity-100' : 'opacity-65 hover:opacity-100'"
+                class="relative w-24 h-20 rounded-xl overflow-hidden shrink-0 transition-all cursor-pointer border border-slate-200 dark:border-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <img [src]="img" [alt]="property.title" class="w-full h-full object-cover" />
+                <img [src]="img" [alt]="property.title + ' - miniatura ' + (i + 1)" class="w-full h-full object-cover" />
               </button>
             }
           </div>
@@ -147,66 +229,64 @@
         <div class="lg:col-span-2 space-y-8">
 
           <!-- Amenities / Feature Highlights -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-md space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i class="fa-solid fa-chart-simple text-brand-600"></i>
+              <i class="fa-solid fa-chart-simple text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
               <span>Características Principales</span>
             </h2>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              
               <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
-                <i class="fa-solid fa-bed text-xl text-brand-600 mb-1"></i>
+                <i class="fa-solid fa-bed text-xl text-brand-600 dark:text-brand-400 mb-1" aria-hidden="true"></i>
                 @if (property.rooms === 0) {
                   <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Distribución</span>
                   <span class="text-sm font-extrabold text-slate-900 dark:text-white">Monoambiente</span>
                 } @else {
                   <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Dormitorios</span>
-                  <span class="text-sm font-extrabold text-slate-900 dark:text-white">{{ property.rooms }}</span>
+                  <span class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">{{ property.rooms }}</span>
                 }
               </div>
 
               <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
-                <i class="fa-solid fa-house text-xl text-brand-600 mb-1"></i>
+                <i class="fa-solid fa-house text-xl text-brand-600 dark:text-brand-400 mb-1" aria-hidden="true"></i>
                 <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tipo</span>
                 <span class="text-sm font-extrabold text-slate-900 dark:text-white">{{ propertyTypeLabel }}</span>
               </div>
 
               <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
-                <i class="fa-solid fa-location-dot text-xl text-brand-600 mb-1"></i>
+                <i class="fa-solid fa-location-dot text-xl text-brand-600 dark:text-brand-400 mb-1" aria-hidden="true"></i>
                 <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ciudad</span>
                 <span class="text-sm font-extrabold text-slate-900 dark:text-white">{{ property.city }}</span>
               </div>
 
               <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
-                <i class="fa-solid fa-tag text-xl text-brand-600 mb-1"></i>
+                <i class="fa-solid fa-tag text-xl text-brand-600 dark:text-brand-400 mb-1" aria-hidden="true"></i>
                 <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Modalidad</span>
                 <span class="text-sm font-extrabold text-slate-900 dark:text-white">{{ isDemand ? 'Demanda' : 'Alquiler' }}</span>
               </div>
-
             </div>
           </div>
 
           <!-- Property Description Section -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-md space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i class="fa-solid fa-file-lines text-brand-600"></i>
+              <i class="fa-solid fa-file-lines text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
               <span>Descripción de la Propiedad</span>
             </h2>
-            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line max-w-prose">
               {{ property.description }}
             </p>
           </div>
 
-          <!-- Map Section with Leaflet & OSM -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-md space-y-4">
+          <!-- Map Section with Leaflet & Anti Scroll-Trap Control -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <i class="fa-solid fa-map-location-dot text-brand-600" aria-hidden="true"></i>
+                <i class="fa-solid fa-map-location-dot text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
                 <span>{{ hasExactCoordinates ? 'Ubicación en el Mapa' : 'Ubicación de Referencia en ' + property.city }}</span>
               </h2>
-              <a 
-                [href]="mobileMapGeoLink" 
+              <a
+                [href]="mobileMapGeoLink"
                 target="_blank"
                 rel="noopener"
                 class="min-h-[44px] px-3 -my-2 rounded-xl text-xs font-semibold text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 hover:underline inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -216,9 +296,35 @@
               </a>
             </div>
 
-            <div class="h-80 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div class="relative h-80 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
               <div #detailMapContainer class="w-full h-full"></div>
+
+              <!-- Mobile Scroll-Trap Guard Overlay when Map Interaction is Locked -->
+              @if (!mapInteractive) {
+                <div
+                  class="absolute inset-0 z-20 bg-slate-950/15 backdrop-blur-[1px] flex items-end justify-center p-4"
+                >
+                  <button
+                    type="button"
+                    (click)="toggleMapInteraction()"
+                    class="min-h-[44px] px-4 py-2.5 bg-slate-900/90 hover:bg-slate-950 text-white text-xs font-bold rounded-xl shadow-lg inline-flex items-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                  >
+                    <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>
+                    <span>Tocar para explorar el mapa</span>
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  (click)="toggleMapInteraction()"
+                  class="lg:hidden absolute top-3 right-3 z-20 min-h-[40px] px-3 py-1.5 bg-slate-900/85 hover:bg-slate-950 text-white text-xs font-semibold rounded-xl shadow-md inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                >
+                  <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i>
+                  <span>Bloquear mapa</span>
+                </button>
+              }
             </div>
+
             <p class="text-xs text-slate-500 dark:text-slate-400 text-center mt-2">
               @if (hasExactCoordinates) {
                 Referencia geográfica en {{ property.address }}, {{ property.city }}.
@@ -232,9 +338,9 @@
 
         <!-- Right Column: Direct Contact & WhatsApp Box (1 col) -->
         <div class="space-y-6">
-          
+
           <div class="sticky top-24 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
-            
+
             <div class="border-b border-slate-100 dark:border-slate-800 pb-4 space-y-2">
               <h3 class="text-lg text-center font-bold text-slate-900 dark:text-white">Contacto Directo</h3>
               <p class="text-xs text-center text-slate-500 dark:text-slate-400">
@@ -251,8 +357,8 @@
             </div>
 
             <!-- WhatsApp Button CTA -->
-            <a 
-              [href]="whatsappUrl" 
+            <a
+              [href]="whatsappUrl"
               target="_blank"
               rel="noopener"
               class="w-full min-h-[52px] py-3.5 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-2xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
@@ -263,7 +369,7 @@
 
             <!-- Direct Phone Call Action -->
             @if (telUrl) {
-              <a 
+              <a
                 [href]="telUrl"
                 class="w-full min-h-[48px] p-3.5 bg-slate-50 hover:bg-brand-50 dark:bg-slate-800/70 dark:hover:bg-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-700 hover:border-brand-300 dark:hover:border-brand-700 flex items-center justify-between text-xs transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
@@ -275,10 +381,10 @@
               </a>
             }
 
-            <!-- Share Button (Abre el Modal) -->
-            <button 
+            <!-- Share Button (Abre ShareModalComponent) -->
+            <button
               type="button"
-              (click)="shareProperty($event)" 
+              (click)="shareProperty($event)"
               class="w-full min-h-[44px] py-3 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
@@ -320,7 +426,7 @@
 
       <div class="flex items-center gap-2 shrink-0">
         @if (telUrl) {
-          <a 
+          <a
             [href]="telUrl"
             aria-label="Llamar por teléfono al propietario"
             title="Llamar directo"
@@ -330,8 +436,8 @@
           </a>
         }
 
-        <a 
-          [href]="whatsappUrl" 
+        <a
+          [href]="whatsappUrl"
           target="_blank"
           rel="noopener"
           class="min-h-[48px] px-4 sm:px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md hover:shadow-lg transition-all inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
@@ -344,85 +450,72 @@
   </div>
 }
 
-<!-- El Modal de Compartir (Inyectado al final) -->
-@if (showShareModal && property) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in" (click)="closeShareModal($event)">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm overflow-hidden p-6 space-y-5" (click)="$event.stopPropagation()">
-      
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h4 class="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <i class="fa-solid fa-bullhorn text-brand-600" aria-hidden="true"></i>
-          <span>Compartir Inmueble</span>
-        </h4>
-        <button type="button" aria-label="Cerrar ventana" (click)="closeShareModal($event)" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-          <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <p class="text-xs text-slate-600 dark:text-slate-400 font-medium">
-        Elige la plataforma donde deseas compartir "{{ property.title }}":
-      </p>
-
-      <div class="space-y-3">
-        <a [href]="whatsappShareUrl" target="_blank" rel="noopener" (click)="closeShareModal()" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center gap-3 cursor-pointer">
-          <i class="fa-brands fa-whatsapp text-lg"></i>
-          <span>Compartir en WhatsApp</span>
-        </a>
-
-        <a [href]="facebookShareUrl" target="_blank" rel="noopener" (click)="closeShareModal()" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center gap-3 cursor-pointer">
-          <i class="fa-brands fa-facebook text-lg"></i>
-          <span>Compartir en Facebook</span>
-        </a>
-
-        <button (click)="copyLinkToClipboard($event)" class="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl transition-colors flex items-center gap-3 cursor-pointer">
-          <i class="fa-solid fa-link text-base"></i>
-          <span>Copiar Enlace al Portapapeles</span>
-        </button>
-      </div>
-
-      @if (copiedToast) {
-        <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold rounded-xl text-center animate-fade-in flex items-center justify-center gap-2">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>¡Enlace copiado con éxito!</span>
-        </div>
-      }
-    </div>
-  </div>
+<!-- Reusable Accessible Share Modal -->
+@if (property) {
+  <app-share-modal
+    [isOpen]="showShareModal"
+    [propertyTitle]="property.title"
+    [shareText]="shareSummaryText"
+    [shareUrl]="propertyShareUrl"
+    (closed)="closeShareModal()"
+  ></app-share-modal>
 }
 
-<!-- Modal Galería de Imágenes Pantalla Completa -->
-@if (showImageModal) {
-  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/95 backdrop-blur-md animate-fade-in" (click)="closeImageModal()">
-    
-    <!-- Botón Cerrar Superior -->
-    <button type="button" aria-label="Cerrar galería" (click)="closeImageModal()" class="w-11 h-11 flex items-center justify-center absolute top-4 right-4 md:top-6 md:right-6 text-white/80 hover:text-white rounded-full bg-slate-900/50 hover:bg-white/15 transition-colors cursor-pointer z-[70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
+<!-- Fullscreen Image Lightbox Modal (supports Escape, ArrowLeft, ArrowRight & Touch Swipe) -->
+@if (showImageModal && property) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Galería de fotos en pantalla completa"
+    class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/95 backdrop-blur-md animate-fade-in"
+    (click)="closeImageModal()"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
+    <!-- Botón Cerrar Superior (>= 44x44px) -->
+    <button
+      type="button"
+      aria-label="Cerrar galería (Escape)"
+      title="Cerrar (Esc)"
+      (click)="closeImageModal()"
+      class="w-11 h-11 flex items-center justify-center absolute top-4 right-4 md:top-6 md:right-6 text-white/85 hover:text-white rounded-full bg-slate-900/60 hover:bg-white/15 transition-colors cursor-pointer z-[70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+    >
       <i class="fa-solid fa-xmark text-2xl" aria-hidden="true"></i>
     </button>
 
     <!-- Imagen Central -->
     <div class="relative w-full h-full flex items-center justify-center p-4 md:p-12">
-      <img [src]="currentImage" class="max-w-full max-h-full object-contain shadow-2xl rounded-lg" (click)="$event.stopPropagation()" />
+      <img
+        [src]="currentImage"
+        [alt]="property.title + ' - foto ' + (selectedImageIndex + 1)"
+        class="max-w-full max-h-full object-contain shadow-2xl rounded-lg select-none"
+        (click)="$event.stopPropagation()"
+      />
     </div>
 
     <!-- Controles Izquierda / Derecha -->
     @if (allImages.length > 1) {
-      <button 
-        (click)="prevImage(); $event.stopPropagation()" 
-        class="w-12 h-12 flex items-center justify-center absolute left-2 md:left-8 top-1/2 -translate-y-1/2 rounded-full bg-slate-900/50 hover:bg-slate-900 text-white backdrop-blur-md transition-all cursor-pointer z-[70]"
+      <button
+        type="button"
+        aria-label="Imagen anterior"
+        (click)="prevImage(); $event.stopPropagation()"
+        class="w-12 h-12 flex items-center justify-center absolute left-2 md:left-8 top-1/2 -translate-y-1/2 rounded-full bg-slate-900/60 hover:bg-slate-900 text-white backdrop-blur-md transition-all cursor-pointer z-[70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
       >
-        <i class="fa-solid fa-chevron-left text-lg"></i>
+        <i class="fa-solid fa-chevron-left text-lg" aria-hidden="true"></i>
       </button>
 
-      <button 
-        (click)="nextImage(); $event.stopPropagation()" 
-        class="w-12 h-12 flex items-center justify-center absolute right-2 md:right-8 top-1/2 -translate-y-1/2 rounded-full bg-slate-900/50 hover:bg-slate-900 text-white backdrop-blur-md transition-all cursor-pointer z-[70]"
+      <button
+        type="button"
+        aria-label="Siguiente imagen"
+        (click)="nextImage(); $event.stopPropagation()"
+        class="w-12 h-12 flex items-center justify-center absolute right-2 md:right-8 top-1/2 -translate-y-1/2 rounded-full bg-slate-900/60 hover:bg-slate-900 text-white backdrop-blur-md transition-all cursor-pointer z-[70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
       >
-        <i class="fa-solid fa-chevron-right text-lg"></i>
+        <i class="fa-solid fa-chevron-right text-lg" aria-hidden="true"></i>
       </button>
 
       <!-- Indicador de página -->
-      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/80 font-medium text-sm tracking-widest bg-slate-900/50 px-4 py-2 rounded-full backdrop-blur-md flex items-center gap-1.5">
-        <i class="fa-solid fa-camera text-xs"></i>
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/90 font-medium text-sm tracking-widest bg-slate-900/65 px-4 py-2 rounded-full backdrop-blur-md flex items-center gap-1.5 tabular-nums">
+        <i class="fa-solid fa-camera text-xs" aria-hidden="true"></i>
         <span>{{ selectedImageIndex + 1 }} / {{ allImages.length }}</span>
       </div>
     }

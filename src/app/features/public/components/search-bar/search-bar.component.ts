@@ -6,6 +6,13 @@ import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { PropertySearchFilter, PropertyType } from '../../../../core/models/property.model';
 import { TenantService } from '../../../../core/services/tenant.service';
 
+export interface CategoryOption {
+  value: PropertyType | null;
+  label: string;
+  shortLabel: string;
+  icon: string;
+}
+
 @Component({
   selector: 'app-search-bar',
   standalone: true,
@@ -16,29 +23,73 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   @Output() filterChanged = new EventEmitter<Partial<PropertySearchFilter>>();
 
   searchForm!: FormGroup;
-  private tenantService = inject(TenantService);
+  private readonly tenantService = inject(TenantService);
+  private readonly fb = inject(FormBuilder);
 
-  propertyTypes: {value: PropertyType | null, label: string}[] = [];
+  propertyTypes: CategoryOption[] = [];
+  mobileFiltersOpen = false;
 
-  get defaultCity() { return this.tenantService.tenant.city; }
-  private destroy$ = new Subject<void>();
+  readonly roomOptions: { value: number | null; label: string }[] = [
+    { value: null, label: 'Cualquier cantidad' },
+    { value: 1, label: '1+ dormitorios' },
+    { value: 2, label: '2+ dormitorios' },
+    { value: 3, label: '3+ dormitorios' },
+    { value: 4, label: '4+ dormitorios' }
+  ];
 
-  constructor(private fb: FormBuilder) {}
+  get defaultCity(): string {
+    return this.tenantService.tenant.city;
+  }
+
+  get currencyHint(): string {
+    return this.tenantService.tenant.defaultCurrency === 'ARS' ? 'ARS $' : 'UYU $';
+  }
+
+  get selectedPropertyType(): PropertyType | null {
+    const raw = this.searchForm?.get('propertyType')?.value;
+    return raw === null || raw === undefined || raw === '' || raw === 'null' ? null : Number(raw);
+  }
+
+  get hasKeyword(): boolean {
+    const kw = this.searchForm?.get('keyword')?.value;
+    return typeof kw === 'string' && kw.trim().length > 0;
+  }
+
+  get secondaryFiltersCount(): number {
+    if (!this.searchForm) return 0;
+    let count = 0;
+    const rooms = this.searchForm.get('rooms')?.value;
+    const maxPrice = this.searchForm.get('maxPrice')?.value;
+    if (rooms !== null && rooms !== undefined && rooms !== '') count++;
+    if (maxPrice !== null && maxPrice !== undefined && maxPrice !== '') count++;
+    return count;
+  }
+
+  get hasActiveFilters(): boolean {
+    if (!this.searchForm) return false;
+    return (
+      this.selectedPropertyType !== null ||
+      this.secondaryFiltersCount > 0 ||
+      this.hasKeyword
+    );
+  }
+
+  private readonly destroy$ = new Subject<void>();
 
   ngOnInit(): void {
     this.setupPropertyTypes();
-    
+
     this.searchForm = this.fb.group({
       location: [this.defaultCity],
       propertyType: [null],
+      rooms: [null],
       maxPrice: [null],
       keyword: ['']
     });
 
-    // Network optimization: debounceTime(500) on input changes
     this.searchForm.valueChanges
       .pipe(
-        debounceTime(500),
+        debounceTime(400),
         distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
         takeUntil(this.destroy$)
       )
@@ -48,28 +99,59 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   }
 
   private setupPropertyTypes(): void {
-    const isPaysandu = this.tenantService.tenant.id === 'paysandu';
-    
+    const supportsCommercial = this.tenantService.tenant.supportsCommercial;
+    const aptLabel = this.tenantService.tenant.dialect.apartment;
+
     this.propertyTypes = [
-      { value: null, label: 'Todas las categorías' },
-      { value: PropertyType.House, label: 'Casa' },
-      { value: PropertyType.Apartment, label: this.tenantService.tenant.dialect.apartment },
-      { value: PropertyType.Room, label: 'Habitación' },
-      { value: PropertyType.Residence, label: 'Residencia' }
+      { value: null, label: 'Todas las categorías', shortLabel: 'Todos', icon: 'fa-solid fa-border-all' },
+      { value: PropertyType.Room, label: 'Habitación', shortLabel: 'Habitación', icon: 'fa-solid fa-bed' },
+      { value: PropertyType.Residence, label: 'Residencia Estudiantil', shortLabel: 'Residencia', icon: 'fa-solid fa-users' },
+      { value: PropertyType.Apartment, label: aptLabel, shortLabel: aptLabel, icon: 'fa-solid fa-building' },
+      { value: PropertyType.House, label: 'Casa', shortLabel: 'Casa', icon: 'fa-solid fa-house' }
     ];
 
-    if (!isPaysandu) {
-      this.propertyTypes.splice(3, 0, { value: PropertyType.Commercial, label: 'Local Comercial' }, { value: PropertyType.Land, label: 'Terreno' });
+    if (supportsCommercial) {
+      this.propertyTypes.push(
+        { value: PropertyType.Commercial, label: 'Local Comercial', shortLabel: 'Comercial', icon: 'fa-solid fa-shop' },
+        { value: PropertyType.Land, label: 'Terreno', shortLabel: 'Terreno', icon: 'fa-solid fa-mountain-sun' }
+      );
     }
+  }
+
+  toggleMobileFilters(): void {
+    this.mobileFiltersOpen = !this.mobileFiltersOpen;
+  }
+
+  selectCategoryChip(value: PropertyType | null): void {
+    const nextValue = this.selectedPropertyType === value && value !== null ? null : value;
+    this.searchForm.patchValue({ propertyType: nextValue });
+  }
+
+  clearKeyword(): void {
+    this.searchForm.patchValue({ keyword: '' });
+  }
+
+  resetFilters(): void {
+    this.searchForm.reset(
+      {
+        location: this.defaultCity,
+        propertyType: null,
+        rooms: null,
+        maxPrice: null,
+        keyword: ''
+      },
+      { emitEvent: false }
+    );
+    this.emitFilter(this.searchForm.value);
   }
 
   onSearchSubmit(): void {
     this.emitFilter(this.searchForm.value);
+    this.mobileFiltersOpen = false;
   }
 
-  private emitFilter(values: any): void {
-    // Safe number parsing helper to completely eliminate NaN in API query parameters
-    const parseNumber = (val: any): number | null => {
+  private emitFilter(values: Record<string, unknown>): void {
+    const parseNumber = (val: unknown): number | null => {
       if (val === null || val === undefined || val === '' || val === 'null' || val === 'undefined') {
         return null;
       }
@@ -77,11 +159,15 @@ export class SearchBarComponent implements OnInit, OnDestroy {
       return isNaN(parsed) ? null : parsed;
     };
 
+    const rawLocation = typeof values['location'] === 'string' ? values['location'].trim() : '';
+    const rawKeyword = typeof values['keyword'] === 'string' ? values['keyword'].trim() : '';
+
     const filter: Partial<PropertySearchFilter> = {
-      city: values.location ? values.location.trim() : this.defaultCity,
-      propertyType: parseNumber(values.propertyType),
-      maxPrice: parseNumber(values.maxPrice),
-      keyword: values.keyword ? values.keyword.trim() : ''
+      city: rawLocation || this.defaultCity,
+      propertyType: parseNumber(values['propertyType']),
+      rooms: parseNumber(values['rooms']),
+      maxPrice: parseNumber(values['maxPrice']),
+      keyword: rawKeyword
     };
 
     this.filterChanged.emit(filter);

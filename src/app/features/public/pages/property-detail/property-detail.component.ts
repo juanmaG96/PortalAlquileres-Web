@@ -1,48 +1,52 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild, Inject, PLATFORM_ID, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  Inject,
+  PLATFORM_ID,
+  inject
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PropertyService } from '../../../../core/services/property.service';
 import { PropertyDetail, PropertyType, OfferType } from '../../../../core/models/property.model';
 import { TenantService } from '../../../../core/services/tenant.service';
+import { ShareModalComponent } from '../../../../shared/components/share-modal/share-modal.component';
 
 @Component({
   selector: 'app-property-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ShareModalComponent],
   templateUrl: './property-detail.component.html'
 })
 export class PropertyDetailComponent implements OnInit, OnDestroy {
-  private route = inject(ActivatedRoute);
-  private propertyService = inject(PropertyService);
-  public tenantService = inject(TenantService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly propertyService = inject(PropertyService);
+  public readonly tenantService = inject(TenantService);
 
   @ViewChild('detailMapContainer') detailMapContainer?: ElementRef;
 
   property: PropertyDetail | null = null;
   loading = true;
   error: string | null = null;
-  
+
   allImages: string[] = [];
   selectedImageIndex = 0;
   leafletMap: any = null;
+  mapInteractive = false;
   isBrowser = false;
-  get siteName() { return this.tenantService.tenant.siteName; }
+
+  get siteName(): string { return this.tenantService.tenant.siteName; }
   fallbackImage = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80';
 
-  // --- Lógica del Modal de Compartir ---
   showShareModal = false;
-  copiedToast = false;
-
-  // --- Estado del Modal de Imagen ---
   showImageModal = false;
 
-  openImageModal(): void {
-    this.showImageModal = true;
-  }
-
-  closeImageModal(): void {
-    this.showImageModal = false;
-  }
+  touchStartX = 0;
+  touchEndX = 0;
 
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -58,16 +62,25 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  retryLoad(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.loadProperty(id);
+    }
+  }
+
   private loadProperty(id: string): void {
     this.loading = true;
+    this.error = null;
+
     this.propertyService.getPropertyById(id).subscribe({
       next: (res) => {
         this.property = res;
         this.setupImages();
         this.loading = false;
-        
+
         if (this.isBrowser) {
-          setTimeout(() => this.initLeafletMap(), 200);
+          setTimeout(() => this.initLeafletMap(), 150);
         }
       },
       error: (err) => {
@@ -80,7 +93,7 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
 
   private setupImages(): void {
     if (!this.property) return;
-    
+
     if (this.property.imageUrls && this.property.imageUrls.length > 0) {
       this.allImages = [...this.property.imageUrls];
     } else if (this.property.coverImageUrl) {
@@ -122,7 +135,6 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
 
   get cleanPhone(): string {
     if (!this.property?.contactPhone) return '';
-
     return this.property.contactPhone.replace(/[^\d+]/g, '');
   }
 
@@ -148,14 +160,37 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
     if (this.property.latitude && this.property.longitude) {
       return `https://www.google.com/maps/search/?api=1&query=${this.property.latitude},${this.property.longitude}`;
     }
-    const escapedAddr = encodeURIComponent(`${this.property.address}, ${this.property.city}, ${this.tenantService.tenant.province}, ${this.tenantService.tenant.country}`);
+    const escapedAddr = encodeURIComponent(
+      `${this.property.address}, ${this.property.city}, ${this.tenantService.tenant.province}, ${this.tenantService.tenant.country}`
+    );
     return `https://www.google.com/maps/search/?api=1&query=${escapedAddr}`;
   }
 
-  // --- Lógica de Galería ---
+  // --- Lógica de Galería y Teclado ---
 
-  touchStartX = 0;
-  touchEndX = 0;
+  openImageModal(): void {
+    this.showImageModal = true;
+  }
+
+  closeImageModal(): void {
+    this.showImageModal = false;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.showImageModal) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeImageModal();
+    } else if (event.key === 'ArrowLeft' && this.allImages.length > 1) {
+      event.preventDefault();
+      this.prevImage();
+    } else if (event.key === 'ArrowRight' && this.allImages.length > 1) {
+      event.preventDefault();
+      this.nextImage();
+    }
+  }
 
   onTouchStart(event: TouchEvent): void {
     this.touchStartX = event.changedTouches[0].screenX;
@@ -167,37 +202,28 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
   }
 
   handleSwipe(): void {
-    // Solo permitimos hacer swipe si hay más de una imagen
     if (this.allImages.length <= 1) return;
 
-    const swipeThreshold = 50; // Mínimo de píxeles para que se considere un deslizamiento real
+    const swipeThreshold = 50;
     const diff = this.touchStartX - this.touchEndX;
 
     if (Math.abs(diff) > swipeThreshold) {
       if (diff > 0) {
-        // Deslizó el dedo hacia la izquierda -> Siguiente imagen
         this.nextImage();
       } else {
-        // Deslizó el dedo hacia la derecha -> Imagen anterior
         this.prevImage();
       }
     }
   }
 
   nextImage(): void {
-    if (this.selectedImageIndex < this.allImages.length - 1) {
-      this.selectedImageIndex++;
-    } else {
-      this.selectedImageIndex = 0;
-    }
+    this.selectedImageIndex =
+      this.selectedImageIndex < this.allImages.length - 1 ? this.selectedImageIndex + 1 : 0;
   }
 
   prevImage(): void {
-    if (this.selectedImageIndex > 0) {
-      this.selectedImageIndex--;
-    } else {
-      this.selectedImageIndex = this.allImages.length - 1;
-    }
+    this.selectedImageIndex =
+      this.selectedImageIndex > 0 ? this.selectedImageIndex - 1 : this.allImages.length - 1;
   }
 
   selectImage(index: number): void {
@@ -213,80 +239,73 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
     return '';
   }
 
-  get whatsappShareUrl(): string {
+  get shareSummaryText(): string {
     if (!this.property) return '';
-    const text = encodeURIComponent(`${this.property.title} - ${this.formattedPrice} en ${this.property.city}\n${this.propertyShareUrl}`);
-    return `https://api.whatsapp.com/send?text=${text}`;
-  }
-
-  get facebookShareUrl(): string {
-    return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.propertyShareUrl)}`;
+    return `${this.property.title} - ${this.formattedPrice} en ${this.property.city}`;
   }
 
   async shareProperty(event?: Event): Promise<void> {
     if (event) event.stopPropagation();
-    
     if (!this.property) return;
 
     const shareData = {
       title: this.property.title,
-      text: `${this.property.title} - ${this.formattedPrice} en ${this.property.city}`,
+      text: this.shareSummaryText,
       url: this.propertyShareUrl
     };
 
-    // Si el navegador soporta el modal nativo del celular/PC
     if (this.isBrowser && navigator.share) {
       try {
         await navigator.share(shareData);
         return;
-      } catch (err) {
-        // Fallback al modal nuestro si cierran el nativo
+      } catch {
+        // Fallback a nuestro modal si cancelan el nativo
       }
     }
-    
-    // Mostramos nuestro modal
+
     this.showShareModal = true;
   }
 
-  closeShareModal(event?: Event): void {
-    if (event) event.stopPropagation();
+  closeShareModal(): void {
     this.showShareModal = false;
-    this.copiedToast = false;
   }
 
-  async copyLinkToClipboard(event: Event): Promise<void> {
-    event.stopPropagation();
-    if (this.isBrowser) {
-      try {
-        await navigator.clipboard.writeText(this.propertyShareUrl);
-        this.copiedToast = true;
-        setTimeout(() => {
-          this.copiedToast = false;
-        }, 3000);
-      } catch (e) {
-        console.error('Error al copiar:', e);
-      }
+  // --- Lógica del Mapa con Protección Anti Scroll-Trap en Móvil ---
+
+  toggleMapInteraction(): void {
+    this.mapInteractive = !this.mapInteractive;
+    this.applyMapInteractionState();
+  }
+
+  private applyMapInteractionState(): void {
+    if (!this.leafletMap) return;
+    if (this.mapInteractive) {
+      this.leafletMap.dragging?.enable();
+      this.leafletMap.touchZoom?.enable();
+      this.leafletMap.doubleClickZoom?.enable();
+    } else {
+      this.leafletMap.dragging?.disable();
+      this.leafletMap.touchZoom?.disable();
+      this.leafletMap.doubleClickZoom?.disable();
     }
   }
-
-  // --- Lógica del Mapa ---
 
   private async initLeafletMap(): Promise<void> {
     if (!this.isBrowser || !this.detailMapContainer || !this.property || this.leafletMap) return;
 
-    // Coordenadas por defecto dinámicas según el Tenant actual (Paysandú vs Concepción del Uruguay)
     const defaultCoords = this.tenantService.tenant.defaultCoordinates;
     const lat = this.property.latitude ?? defaultCoords.lat;
     const lon = this.property.longitude ?? defaultCoords.lng;
 
+    // En escritorio habilitamos arrastre por defecto (sin zoom de rueda para no frenar scroll);
+    // en móvil/tablet iniciamos bloqueado para evitar scroll-trap al deslizar la página.
+    const isDesktopViewport = window.innerWidth >= 1024;
+    this.mapInteractive = isDesktopViewport;
+
     try {
-      // Importamos el módulo
       const leafletModule = await import('leaflet');
-      
-      // Extraemos Leaflet del módulo (la clave de la solución)
       const L = leafletModule.default ? leafletModule.default : leafletModule;
-      
-      // FIX del icono
+
       const iconDefault = L.icon({
         iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
         iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
@@ -297,8 +316,13 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
         shadowSize: [41, 41]
       });
       L.Marker.prototype.options.icon = iconDefault;
-      
-      this.leafletMap = L.map(this.detailMapContainer.nativeElement).setView([lat, lon], 15);
+
+      this.leafletMap = L.map(this.detailMapContainer.nativeElement, {
+        scrollWheelZoom: false,
+        dragging: this.mapInteractive,
+        touchZoom: this.mapInteractive,
+        doubleClickZoom: this.mapInteractive
+      }).setView([lat, lon], 15);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -307,7 +331,6 @@ export class PropertyDetailComponent implements OnInit, OnDestroy {
 
       const marker = L.marker([lat, lon]).addTo(this.leafletMap);
       marker.bindPopup(`<b>${this.property.title}</b>`).openPopup();
-      
     } catch (e) {
       console.error('Error cargando Leaflet en detalle:', e);
     }

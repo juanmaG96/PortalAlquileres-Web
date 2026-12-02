@@ -18,111 +18,155 @@
 
   <!-- Success Message Alert -->
   @if (successMessage) {
-    <div class="p-4 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-2 animate-fade-in">
-      <i class="fa-solid fa-circle-check text-base text-emerald-600 dark:text-emerald-400"></i>
+    <div role="status" aria-live="polite" class="p-4 bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-2xl text-xs font-bold text-brand-800 dark:text-brand-300 flex items-center gap-2 animate-fade-in">
+      <i class="fa-solid fa-circle-check text-base text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
       <span>{{ successMessage }}</span>
     </div>
   }
 
-  <!-- Error Message Alert -->
+  <!-- Server Error Message Alert -->
   @if (errorMessage) {
-    <div class="p-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-2 animate-fade-in">
-      <i class="fa-solid fa-triangle-exclamation text-base text-rose-600 dark:text-rose-400"></i>
+    <div role="alert" class="p-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-2 animate-fade-in">
+      <i class="fa-solid fa-triangle-exclamation text-base text-rose-600 dark:text-rose-400" aria-hidden="true"></i>
       <span>{{ errorMessage }}</span>
     </div>
   }
 
+  <!-- Accessible Validation Summary Banner -->
+  @if (validationSummary.length > 0) {
+    <div
+      role="alert"
+      aria-labelledby="form-validation-summary-title"
+      class="p-4 sm:p-5 bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-800 rounded-2xl text-xs text-rose-800 dark:text-rose-200 space-y-2.5 animate-fade-in"
+    >
+      <div class="flex items-center gap-2 font-bold">
+        <i class="fa-solid fa-circle-exclamation text-base text-rose-600 dark:text-rose-400 shrink-0" aria-hidden="true"></i>
+        <h2 id="form-validation-summary-title">Revisa los siguientes campos antes de continuar:</h2>
+      </div>
+      <ul class="space-y-1.5 pl-6 list-disc">
+        @for (err of validationSummary; track err.fieldId) {
+          <li>
+            <button
+              type="button"
+              (click)="focusField(err.fieldId)"
+              class="text-left underline font-semibold hover:text-rose-950 dark:hover:text-white cursor-pointer"
+            >
+              {{ err.label }}:
+            </button>
+            <span class="ml-1">{{ err.message }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
   <!-- Form Container Card -->
-  <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 md:p-8">
-    <form [formGroup]="propertyForm" (ngSubmit)="onSubmit()" class="space-y-8">
+  <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 md:p-8">
+    <form [formGroup]="propertyForm" (ngSubmit)="onSubmit()" novalidate class="space-y-8">
 
       <!-- Section 1: Información Principal -->
       <div class="space-y-4">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center gap-2">
-          <i class="fa-solid fa-file-lines text-slate-400"></i>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center gap-2">
+          <i class="fa-solid fa-file-lines text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
           <span>Información Principal</span>
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-          <!-- Title Field (Full width on 2 cols) -->
+          <!-- Title Field -->
           <div class="md:col-span-2 space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-title" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Título de la Publicación *
             </label>
-            <input 
-              type="text" 
+            <input
+              id="prop-title"
+              type="text"
               formControlName="title"
               placeholder="Ej. Casa Tradicional en Zona Centro con Garaje"
-              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
+              [attr.aria-invalid]="propertyForm.get('title')?.touched && propertyForm.get('title')?.invalid"
+              aria-describedby="prop-title-error"
+              class="w-full min-h-[44px] px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
             />
             @if (propertyForm.get('title')?.touched && propertyForm.get('title')?.invalid) {
-              @if (propertyForm.get('title')?.hasError('required')) {
-                <p class="text-[11px] font-semibold text-rose-500 mt-1">El título es obligatorio.</p>
-              }
-              @if (propertyForm.get('title')?.hasError('minlength') || propertyForm.get('title')?.hasError('maxlength')) {
-                <p class="text-[11px] font-semibold text-rose-500 mt-1">El título debe tener entre 10 y 150 caracteres.</p>
-              }
+              <p id="prop-title-error" role="alert" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1">
+                @if (propertyForm.get('title')?.hasError('required')) {
+                  El título es obligatorio.
+                } @else {
+                  El título debe tener entre 10 y 150 caracteres.
+                }
+              </p>
             }
           </div>
 
-          <!-- Description Field (Full width on 2 cols) -->
+          <!-- Description Field -->
           <div class="md:col-span-2 space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-description" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Descripción Detallada *
             </label>
-            <textarea 
+            <textarea
+              id="prop-description"
               formControlName="description"
               rows="4"
-              placeholder="Describe las comodidades, estado de conservación, patio, estufa, etc..."
+              placeholder="Describe las comodidades, estado de conservación, patio, estufa, cercanía a facultades, etc..."
+              [attr.aria-invalid]="propertyForm.get('description')?.touched && propertyForm.get('description')?.invalid"
+              aria-describedby="prop-description-error"
               class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
             ></textarea>
             @if (propertyForm.get('description')?.touched && propertyForm.get('description')?.invalid) {
-              <p class="text-[11px] font-semibold text-rose-500 mt-1">La descripción es requerida (mínimo 10 caracteres).</p>
+              <p id="prop-description-error" role="alert" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1">
+                La descripción es requerida (mínimo 10 caracteres).
+              </p>
             }
           </div>
 
           <!-- Price & Currency -->
           <div class="space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-price" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Precio Mensual *
             </label>
             <div class="flex gap-2">
-              <select 
+              <label for="prop-currency" class="sr-only">Moneda</label>
+              <select
+                id="prop-currency"
                 formControlName="currency"
-                class="w-32 px-3 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
+                class="w-32 min-h-[44px] px-3 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
               >
                 @for (c of currencies; track c.value) {
                   <option [value]="c.value">{{ c.label }}</option>
                 }
               </select>
-              
-              <input 
-                type="number" 
+
+              <input
+                id="prop-price"
+                type="number"
                 formControlName="price"
-                placeholder="$"
+                placeholder="Ej. 18000"
                 min="1"
-                class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
+                [attr.aria-invalid]="propertyForm.get('price')?.touched && propertyForm.get('price')?.invalid"
+                aria-describedby="prop-price-error"
+                class="flex-1 min-h-[44px] px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400 tabular-nums"
               />
             </div>
             @if (propertyForm.get('price')?.touched && propertyForm.get('price')?.invalid) {
-              @if (propertyForm.get('price')?.hasError('required')) {
-                <p class="text-[11px] font-semibold text-rose-500 mt-1">El precio es obligatorio.</p>
-              }
-              @if (propertyForm.get('price')?.hasError('min')) {
-                <p class="text-[11px] font-semibold text-rose-500 mt-1">El precio debe ser un valor mayor a 0.</p>
-              }
+              <p id="prop-price-error" role="alert" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1">
+                @if (propertyForm.get('price')?.hasError('required')) {
+                  El precio es obligatorio.
+                } @else {
+                  El precio debe ser un valor mayor a 0.
+                }
+              </p>
             }
           </div>
 
           <!-- Categoría / Tipo de Propiedad -->
           <div class="space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-type" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Categoría de Inmueble *
             </label>
-            <select 
+            <select
+              id="prop-type"
               formControlName="propertyType"
-              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
+              class="w-full min-h-[44px] px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
             >
               @for (t of propertyTypes; track t.value) {
                 <option [value]="t.value">{{ t.label }}</option>
@@ -132,12 +176,13 @@
 
           <!-- Modalidad (Oferta / Demanda) -->
           <div class="space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-offer" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Modalidad *
             </label>
-            <select 
+            <select
+              id="prop-offer"
               formControlName="offerType"
-              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
+              class="w-full min-h-[44px] px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
             >
               @for (o of offerTypes; track o.value) {
                 <option [value]="o.value">{{ o.label }}</option>
@@ -147,18 +192,23 @@
 
           <!-- Dormitorios -->
           <div class="space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
-              Cantidad de Dormitorios *
+            <label for="prop-rooms" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+              Cantidad de Dormitorios * <span class="font-normal normal-case text-slate-400">(0 = Monoambiente)</span>
             </label>
-            <input 
-              type="number" 
+            <input
+              id="prop-rooms"
+              type="number"
               formControlName="rooms"
               min="0"
               placeholder="1"
-              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
+              [attr.aria-invalid]="propertyForm.get('rooms')?.touched && propertyForm.get('rooms')?.invalid"
+              aria-describedby="prop-rooms-error"
+              class="w-full min-h-[44px] px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400 tabular-nums"
             />
             @if (propertyForm.get('rooms')?.touched && propertyForm.get('rooms')?.invalid) {
-              <p class="text-[11px] font-semibold text-rose-500 mt-1">Las habitaciones deben ser mayor o igual a 0.</p>
+              <p id="prop-rooms-error" role="alert" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1">
+                Las habitaciones deben ser mayor o igual a 0.
+              </p>
             }
           </div>
 
@@ -167,8 +217,8 @@
 
       <!-- Section 2: Ubicación & Contacto -->
       <div class="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center gap-2">
-          <i class="fa-solid fa-location-dot text-slate-400"></i>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center gap-2">
+          <i class="fa-solid fa-location-dot text-brand-600 dark:text-brand-400" aria-hidden="true"></i>
           <span>Ubicación y Datos de Contacto</span>
         </h3>
 
@@ -176,58 +226,75 @@
 
           <!-- Ciudad -->
           <div class="space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-city" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Ciudad / Municipio *
             </label>
-            <input 
-              type="text" 
+            <input
+              id="prop-city"
+              type="text"
               formControlName="city"
-              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors"
+              class="w-full min-h-[44px] px-4 py-3 bg-slate-100 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 opacity-80"
             />
           </div>
 
           <!-- Dirección -->
           <div class="space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-address" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Dirección o Esquina *
             </label>
-            <input 
-              type="text" 
+            <input
+              id="prop-address"
+              type="text"
               formControlName="address"
               placeholder="Ej. 18 de Julio y Monte Caseros"
-              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
+              [attr.aria-invalid]="propertyForm.get('address')?.touched && propertyForm.get('address')?.invalid"
+              aria-describedby="prop-address-error"
+              class="w-full min-h-[44px] px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
             />
             @if (propertyForm.get('address')?.touched && propertyForm.get('address')?.invalid) {
-              <p class="text-[11px] font-semibold text-rose-500 mt-1">La dirección es requerida.</p>
+              <p id="prop-address-error" role="alert" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1">
+                La dirección es requerida.
+              </p>
             }
           </div>
 
           <!-- Teléfono de Contacto WhatsApp -->
           <div class="space-y-1.5">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+            <label for="prop-phone" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
               Teléfono de Contacto (WhatsApp) *
             </label>
-            <input 
-              type="text" 
+            <input
+              id="prop-phone"
+              type="tel"
               formControlName="contactPhone"
               placeholder="Ej. +598 99 123 456"
-              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
+              [attr.aria-invalid]="propertyForm.get('contactPhone')?.touched && propertyForm.get('contactPhone')?.invalid"
+              aria-describedby="prop-phone-error"
+              class="w-full min-h-[44px] px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors placeholder:text-slate-400"
             />
             @if (propertyForm.get('contactPhone')?.touched && propertyForm.get('contactPhone')?.invalid) {
-              @if (propertyForm.get('contactPhone')?.hasError('required')) {
-                <p class="text-[11px] font-semibold text-rose-500 mt-1">El teléfono de contacto es obligatorio.</p>
-              }
-              @if (propertyForm.get('contactPhone')?.hasError('pattern')) {
-                <p class="text-[11px] font-semibold text-rose-500 mt-1">Formato de teléfono no válido (solo números, espacios, '+' o '-', entre 8 y 15 caracteres).</p>
-              }
+              <p id="prop-phone-error" role="alert" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1">
+                @if (propertyForm.get('contactPhone')?.hasError('required')) {
+                  El teléfono de contacto es obligatorio.
+                } @else {
+                  Formato de teléfono no válido (solo números, espacios, '+' o '-', entre 8 y 15 caracteres).
+                }
+              </p>
             }
           </div>
 
           <!-- Imagenes (Cloudinary File Upload) -->
           <div class="space-y-3 md:col-span-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
-              Galería de Imágenes (Cloudinary)
-            </label>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="prop-images" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+                Galería de Imágenes (Cloudinary)
+              </label>
+              @if (propertyForm.get('imageUrls')?.value?.length > 1) {
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">
+                  La primera foto se muestra como portada en el listado.
+                </span>
+              }
+            </div>
 
             <!-- Upload Error Alert -->
             @if (uploadError) {
@@ -245,28 +312,45 @@
               </div>
             }
 
-            <!-- Galería -->
+            <!-- Galería con Selector de Portada -->
             @if (propertyForm.get('imageUrls')?.value?.length > 0) {
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-2">
                 @for (url of propertyForm.get('imageUrls')?.value; track url; let idx = $index) {
-                  <div class="relative group rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
-                    <img [src]="url" [alt]="'Imagen ' + (idx + 1)" class="w-full h-28 object-cover" />
+                  <div
+                    [ngClass]="idx === 0 ? 'ring-2 ring-brand-500 border-brand-500' : 'border-slate-200 dark:border-slate-700'"
+                    class="relative rounded-xl overflow-hidden shadow-sm border bg-slate-100 dark:bg-slate-800 flex flex-col"
+                  >
+                    <div class="relative h-28 w-full">
+                      <img [src]="url" [alt]="'Imagen ' + (idx + 1)" class="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        aria-label="Eliminar imagen"
+                        title="Eliminar imagen"
+                        (click)="removeImage(idx)"
+                        class="absolute top-0 right-0 w-11 h-11 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                      >
+                        <span class="w-7 h-7 rounded-full bg-rose-600/95 hover:bg-rose-700 text-white flex items-center justify-center text-xs shadow-md transition-transform active:scale-95">
+                          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </span>
+                      </button>
+                    </div>
+
+                    <!-- Footer bar: Portada badge vs Usar como portada -->
                     @if (idx === 0) {
-                      <span class="absolute bottom-2 left-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-slate-900/85 text-white rounded-md backdrop-blur-sm">
-                        Portada
-                      </span>
+                      <div class="min-h-[36px] px-2.5 py-1.5 bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-star text-[10px]" aria-hidden="true"></i>
+                        <span>Portada</span>
+                      </div>
+                    } @else {
+                      <button
+                        type="button"
+                        (click)="setAsCover(idx)"
+                        class="min-h-[36px] px-2.5 py-1.5 bg-white hover:bg-brand-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 hover:text-brand-700 dark:text-slate-300 dark:hover:text-brand-400 text-[11px] font-semibold border-t border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <i class="fa-solid fa-image text-[10px]" aria-hidden="true"></i>
+                        <span>Usar como portada</span>
+                      </button>
                     }
-                    <button 
-                      type="button" 
-                      aria-label="Eliminar imagen"
-                      title="Eliminar imagen"
-                      (click)="removeImage(idx)" 
-                      class="absolute top-0 right-0 w-11 h-11 flex items-center justify-center cursor-pointer focus-visible:outline-none"
-                    >
-                      <span class="w-7 h-7 rounded-full bg-rose-600/95 hover:bg-rose-700 text-white flex items-center justify-center text-xs shadow-md transition-transform active:scale-95">
-                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                      </span>
-                    </button>
                   </div>
                 }
               </div>
@@ -274,14 +358,14 @@
 
             <!-- Input File Múltiple -->
             <div class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 rounded-2xl p-6 bg-slate-50 dark:bg-slate-800/60 hover:bg-brand-50/40 dark:hover:bg-slate-800 transition-colors text-center">
-              <!-- ATENCIÓN AL ATRIBUTO 'multiple' AQUI -->
-              <input 
-                type="file" 
-                multiple 
-                accept="image/jpeg, image/png, image/webp" 
+              <input
+                id="prop-images"
+                type="file"
+                multiple
+                accept="image/jpeg, image/png, image/webp"
                 aria-label="Seleccionar imágenes del inmueble"
-                (change)="onFileSelected($event)" 
-                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+                (change)="onFileSelected($event)"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
               />
               <div class="pointer-events-none space-y-1">
                 <div class="text-2xl text-brand-600 dark:text-brand-400">
@@ -295,14 +379,14 @@
 
           <!-- Checkbox Premium -->
           <div class="md:col-span-2 flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-            <input 
-              type="checkbox" 
+            <input
+              type="checkbox"
               id="isPremium"
               formControlName="isPremium"
               class="w-5 h-5 text-brand-600 rounded focus:ring-brand-500 cursor-pointer"
             />
             <label for="isPremium" class="text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer flex items-center gap-2">
-              <i class="fa-solid fa-star text-amber-400"></i>
+              <i class="fa-solid fa-star text-amber-400" aria-hidden="true"></i>
               <span>Marcar como Publicación Destacada (Premium)</span>
             </label>
           </div>
@@ -310,25 +394,25 @@
         </div>
       </div>
 
-      <!-- Action Buttons Row -->
-      <div class="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 dark:border-slate-800">
-        <a 
-          routerLink="/gestion-portal-propiedades/dashboard" 
-          class="min-h-[44px] px-5 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors inline-flex items-center justify-center"
+      <!-- Action Buttons Row (Submit stays enabled unless uploading/submitting to trigger validation summary) -->
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-6 border-t border-slate-100 dark:border-slate-800">
+        <a
+          routerLink="/gestion-portal-propiedades/dashboard"
+          class="w-full sm:w-auto min-h-[44px] px-5 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors inline-flex items-center justify-center"
         >
           Cancelar
         </a>
 
-        <button 
-          type="submit" 
-          [disabled]="propertyForm.invalid || isSubmitting || isUploadingImage"
-          class="min-h-[44px] px-6 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+        <button
+          type="submit"
+          [disabled]="isSubmitting || isUploadingImage"
+          class="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
         >
           @if (isSubmitting) {
-            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
             <span>Guardando...</span>
           } @else if (isUploadingImage) {
-            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
             <span>Subiendo imagen...</span>
           } @else {
             <span>{{ isEditMode ? 'Guardar Cambios' : 'Publicar Inmueble' }}</span>

@@ -12,22 +12,27 @@ import { TenantService } from '../../../../core/services/tenant.service';
   templateUrl: './login.component.html'
 })
 export class LoginComponent {
-  private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  public tenantService = inject(TenantService);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  public readonly tenantService = inject(TenantService);
 
-  get siteName() { return this.tenantService.tenant.siteName; }
-  get cityName() { return this.tenantService.tenant.city; }
+  get siteName(): string { return this.tenantService.tenant.siteName; }
+  get cityName(): string { return this.tenantService.tenant.city; }
 
   loginForm: FormGroup = this.fb.group({
     username: ['', [Validators.required]],
     password: ['', [Validators.required]]
   });
 
+  showPassword = false;
   isSubmitting = false;
   errorMessage: string | null = null;
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
 
   onSubmit(): void {
     if (this.loginForm.invalid) {

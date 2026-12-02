@@ -6,6 +6,11 @@ export interface TenantConfig {
   siteName: string;
   logoUrl: string;
   defaultCurrency: string;
+  supportsCommercial: boolean;
+  defaultCoordinates: {
+    lat: number;
+    lng: number;
+  };
   dialect: {
     apartment: string;
     apartments: string;
@@ -25,6 +30,11 @@ export const TENANT_CONFIGS: Record<string, TenantConfig> = {
     siteName: 'Alquileres Paysandú',
     logoUrl: '/assets/logo-paysandu.svg',
     defaultCurrency: '$',
+    supportsCommercial: false,
+    defaultCoordinates: {
+      lat: -32.3214,
+      lng: -58.0756
+    },
     dialect: {
       apartment: 'Apartamento',
       apartments: 'apartamentos'
@@ -42,6 +52,11 @@ export const TENANT_CONFIGS: Record<string, TenantConfig> = {
     siteName: 'Portal Alquileres',
     logoUrl: '/assets/logo-paysandu.svg', // Update if necessary
     defaultCurrency: 'ARS',
+    supportsCommercial: true,
+    defaultCoordinates: {
+      lat: -32.4825,
+      lng: -58.2372
+    },
     dialect: {
       apartment: 'Departamento',
       apartments: 'departamentos'

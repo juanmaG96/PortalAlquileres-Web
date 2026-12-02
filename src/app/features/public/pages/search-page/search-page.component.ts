@@ -1,5 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { PropertyService } from '../../../../core/services/property.service';
 import { PagedResult, PropertySearchFilter, PropertySummary } from '../../../../core/models/property.model';
 import { SearchBarComponent } from '../../components/search-bar/search-bar.component';
@@ -14,6 +14,7 @@ import { TenantService } from '../../../../core/services/tenant.service';
 })
 export class SearchPageComponent implements OnInit {
   public tenantService = inject(TenantService);
+  private readonly platformId = inject(PLATFORM_ID);
   results: PagedResult<PropertySummary> | null = null;
   loading = false;
   error: string | null = null;
@@ -30,6 +31,7 @@ export class SearchPageComponent implements OnInit {
   get cityName() { return this.tenantService.tenant.city; }
   get siteName() { return this.tenantService.tenant.siteName; }
   get apartmentLabel() { return this.tenantService.tenant.dialect.apartments; }
+  get supportsCommercial() { return this.tenantService.tenant.supportsCommercial; }
 
   constructor(private propertyService: PropertyService) {}
 
@@ -55,7 +57,9 @@ export class SearchPageComponent implements OnInit {
     if (this.results && page >= 1 && page <= this.results.totalPages) {
       this.activeFilter.page = page;
       this.loadProperties();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (isPlatformBrowser(this.platformId)) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   }
 

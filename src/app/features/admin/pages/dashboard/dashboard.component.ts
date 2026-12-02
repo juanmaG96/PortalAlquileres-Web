@@ -20,6 +20,7 @@ export class DashboardComponent implements OnInit {
 
   properties: PropertySummary[] = [];
   loading = true;
+  isLoggingOut = false;
   error: string | null = null;
   actionMessage: string | null = null;
 
@@ -77,13 +78,15 @@ export class DashboardComponent implements OnInit {
       case PropertyType.Commercial: return 'Comercial';
       case PropertyType.Land: return 'Terreno';
       case PropertyType.Room: return 'Habitación';
+      case PropertyType.Residence: return 'Residencia';
       default: return 'Inmueble';
     }
   }
 
   formatPrice(price: number, currency: string): string {
     const symbol = currency === 'USD' ? 'U$S' : '$';
-    return `${symbol} ${price.toLocaleString('es-UY')}`;
+    const locale = currency === 'ARS' ? 'es-AR' : 'es-UY';
+    return `${symbol} ${price.toLocaleString(locale)}`;
   }
 
   editProperty(id: string): void {
@@ -157,7 +160,19 @@ export class DashboardComponent implements OnInit {
   }
 
   logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/gestion-portal-propiedades/login']);
+    if (this.isLoggingOut) return;
+    this.isLoggingOut = true;
+
+    this.authService.logout().subscribe({
+      next: () => {
+        this.isLoggingOut = false;
+        this.router.navigate(['/gestion-portal-propiedades/login']);
+      },
+      error: (err) => {
+        console.error('Error al cerrar sesión en el servidor:', err);
+        this.isLoggingOut = false;
+        this.router.navigate(['/gestion-portal-propiedades/login']);
+      }
+    });
   }
 }

@@ -1,49 +1,53 @@
-<div class="min-h-screen flex flex-col bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
+<div class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
 
   <!-- Main Navigation Header -->
-  <header class="sticky top-0 z-40 bg-slate-200 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       
       <!-- Brand Logo -->
-      <a routerLink="/" class="flex items-center gap-2.5 text-slate-900 dark:text-white font-extrabold text-lg tracking-tight group">
-        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform">
+      <a routerLink="/" class="min-h-[44px] flex items-center gap-2.5 text-slate-900 dark:text-white font-extrabold text-base sm:text-lg tracking-tight group min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl pr-1">
+        <span class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white font-black text-lg shadow-sm group-hover:scale-105 transition-transform" aria-hidden="true">
           A
         </span>
-        <span>{{ siteName }}</span>
+        <span class="truncate">{{ siteName }}</span>
       </a>
 
       <!-- Navigation Links & Controls -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         
         @if (authService.isLoggedIn()) {
           <a 
             routerLink="/gestion-portal-propiedades" 
-            class="text-xs font-semibold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5"
+            class="min-h-[44px] px-3.5 text-xs font-semibold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 hover:text-brand-700 dark:hover:text-brand-400 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <i class="fa-solid fa-gear"></i>
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
             <span>Panel Admin</span>
           </a>
         }
         @else {
           <a 
             routerLink="/contacto" 
-            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm hover:shadow-md transition-all"
+            class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-sm hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
           >
-            <i class="fa-solid fa-plus"></i>
-            <span>Quiero publicar Inmueble</span>
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            <span class="sm:hidden">Publicar</span>
+            <span class="hidden sm:inline">Quiero publicar Inmueble</span>
           </a>
         }
 
-        <!-- Dark Mode Toggle -->
+        <!-- Dark Mode Toggle (>= 44x44px touch target) -->
         <button 
+          type="button"
           (click)="toggleDarkMode()" 
-          title="Cambiar Modo Claro/Oscuro"
-          class="w-9 h-9 flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          [attr.aria-label]="isDarkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          [attr.aria-pressed]="isDarkMode"
+          [title]="isDarkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          class="w-11 h-11 flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
           @if (!isDarkMode) {
-            <i class="fa-solid fa-moon"></i>
+            <i class="fa-solid fa-moon text-sm" aria-hidden="true"></i>
           } @else {
-            <i class="fa-solid fa-sun"></i>
+            <i class="fa-solid fa-sun text-sm text-amber-400" aria-hidden="true"></i>
           }
         </button>
 
@@ -59,14 +63,14 @@
 
   <!-- Footer -->
   <footer class="bg-slate-900 text-slate-400 text-xs py-8 border-t border-slate-800 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
       <div>
         <p class="font-semibold text-slate-200">{{ siteName }}</p>
-        <p class="text-slate-500 mt-0.5">Operando en la ciudad de {{ cityName }}, {{ provinceName }}, {{ country }}. Todos los derechos reservados.</p>
+        <p class="text-slate-400 mt-0.5">Operando en la ciudad de {{ cityName }}, {{ provinceName }}, {{ country }}. Todos los derechos reservados.</p>
       </div>
-      <div class="flex gap-4 text-slate-400">
-        <a routerLink="/legales" class="hover:underline">Términos y Privacidad</a>
-        <a routerLink="/contacto" class="hover:underline">Contacto</a>
+      <div class="flex items-center gap-2 sm:gap-4 text-slate-300">
+        <a routerLink="/legales" class="min-h-[44px] px-2 inline-flex items-center hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 rounded-lg">Términos y Privacidad</a>
+        <a routerLink="/contacto" class="min-h-[44px] px-2 inline-flex items-center hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 rounded-lg">Contacto</a>
       </div>
     </div>
   </footer>

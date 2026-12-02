@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, ViewChild, Inject, PLATFORM_ID, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ViewChild, Inject, PLATFORM_ID, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PropertyService } from '../../../../core/services/property.service';
@@ -11,7 +11,7 @@ import { TenantService } from '../../../../core/services/tenant.service';
   imports: [CommonModule, RouterLink],
   templateUrl: './property-detail.component.html'
 })
-export class PropertyDetailComponent implements OnInit {
+export class PropertyDetailComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private propertyService = inject(PropertyService);
   public tenantService = inject(TenantService);
@@ -116,7 +116,8 @@ export class PropertyDetailComponent implements OnInit {
   get formattedPrice(): string {
     if (!this.property) return '';
     const symbol = this.property.currency === 'USD' ? 'U$S' : '$';
-    return `${symbol} ${this.property.price.toLocaleString('es-UY')}`;
+    const locale = this.property.currency === 'ARS' ? 'es-AR' : 'es-UY';
+    return `${symbol} ${this.property.price.toLocaleString(locale)}`;
   }
 
   get cleanPhone(): string {
@@ -125,12 +126,21 @@ export class PropertyDetailComponent implements OnInit {
     return this.property.contactPhone.replace(/[^\d+]/g, '');
   }
 
+  get telUrl(): string {
+    return this.cleanPhone ? `tel:${this.cleanPhone}` : '';
+  }
+
   get whatsappUrl(): string {
     if (!this.property) return '#';
+    const waDigits = this.cleanPhone.replace(/\+/g, '');
     const message = encodeURIComponent(
       `¡Hola! Vi tu publicación "${this.property.title}" en ${this.siteName} y estoy interesado en obtener más información.`
     );
-    return `https://wa.me/${this.cleanPhone}?text=${message}`;
+    return `https://wa.me/${waDigits}?text=${message}`;
+  }
+
+  get hasExactCoordinates(): boolean {
+    return this.property?.latitude != null && this.property?.longitude != null;
   }
 
   get mobileMapGeoLink(): string {
@@ -264,9 +274,10 @@ export class PropertyDetailComponent implements OnInit {
   private async initLeafletMap(): Promise<void> {
     if (!this.isBrowser || !this.detailMapContainer || !this.property || this.leafletMap) return;
 
-    // Coordenadas por defecto (Concepción del Uruguay)
-    const lat = this.property.latitude ?? -32.4825; 
-    const lon = this.property.longitude ?? -58.2372;
+    // Coordenadas por defecto dinámicas según el Tenant actual (Paysandú vs Concepción del Uruguay)
+    const defaultCoords = this.tenantService.tenant.defaultCoordinates;
+    const lat = this.property.latitude ?? defaultCoords.lat;
+    const lon = this.property.longitude ?? defaultCoords.lng;
 
     try {
       // Importamos el módulo
@@ -299,6 +310,13 @@ export class PropertyDetailComponent implements OnInit {
       
     } catch (e) {
       console.error('Error cargando Leaflet en detalle:', e);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.leafletMap) {
+      this.leafletMap.remove();
+      this.leafletMap = null;
     }
   }
 }

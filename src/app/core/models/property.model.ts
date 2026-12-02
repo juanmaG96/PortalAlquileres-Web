@@ -30,6 +30,8 @@ export interface PropertySummary {
   offerType: OfferType;
   status: PropertyStatus;
   isPremium: boolean;
+  /** Opcional: se renderiza el sello únicamente si el backend envía true explícitamente */
+  isVerified?: boolean;
   city: string;
   address: string;
   contactPhone?: string;

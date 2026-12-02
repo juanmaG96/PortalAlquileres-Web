@@ -35,6 +35,7 @@ export class PropertyCardComponent implements OnInit {
       case PropertyType.Commercial: return 'Comercial';
       case PropertyType.Land: return 'Terreno';
       case PropertyType.Room: return 'Habitación';
+      case PropertyType.Residence: return 'Residencia';
       default: return 'Inmueble';
     }
   }
@@ -45,7 +46,8 @@ export class PropertyCardComponent implements OnInit {
 
   get formattedPrice(): string {
     const symbol = this.property.currency === 'USD' ? 'U$S' : '$';
-    return `${symbol} ${this.property.price.toLocaleString('es-UY')}`;
+    const locale = this.property.currency === 'ARS' ? 'es-AR' : 'es-UY';
+    return `${symbol} ${this.property.price.toLocaleString(locale)}`;
   }
 
   get cleanPhone(): string {

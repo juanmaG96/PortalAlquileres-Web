@@ -15,19 +15,21 @@
       <!-- Publish Button Linking to /gestion-portal-propiedades/propiedades/nueva -->
       <a 
         routerLink="/gestion-portal-propiedades/propiedades/nueva" 
-        class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+        class="min-h-[44px] px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
-        <i class="fa-solid fa-plus"></i>
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
         <span>Publicar Inmueble</span>
       </a>
 
       <!-- Logout Button -->
       <button 
+        type="button"
+        [disabled]="isLoggingOut"
         (click)="logout()" 
-        class="px-4 py-2.5 bg-slate-100 hover:bg-rose-600 hover:text-white dark:bg-slate-800 dark:hover:bg-rose-600 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-2"
+        class="min-h-[44px] px-4 py-2.5 bg-slate-100 hover:bg-rose-600 hover:text-white dark:bg-slate-800 dark:hover:bg-rose-600 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
       >
-        <span>Cerrar Sesión</span>
-        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>{{ isLoggingOut ? 'Cerrando...' : 'Cerrar Sesión' }}</span>
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -93,24 +95,26 @@
       <!-- Navigation Tabs -->
       <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pt-2">
         <button 
+          type="button"
           (click)="setTab('active')"
           [ngClass]="currentTab === 'active' 
             ? 'border-brand-600 text-brand-600 dark:border-brand-400 dark:text-brand-400 font-bold bg-brand-50/50 dark:bg-brand-950/30' 
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 font-medium'"
-          class="pb-2.5 pt-2 px-4 border-b-2 rounded-t-xl text-xs transition-all cursor-pointer flex items-center gap-2"
+          class="min-h-[44px] pb-2.5 pt-2 px-4 border-b-2 rounded-t-xl text-xs transition-all cursor-pointer inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
-          <i class="fa-solid fa-building"></i>
+          <i class="fa-solid fa-building" aria-hidden="true"></i>
           <span>Publicaciones Activas/Pausadas</span>
         </button>
 
         <button 
+          type="button"
           (click)="setTab('trash')"
           [ngClass]="currentTab === 'trash' 
             ? 'border-brand-600 text-brand-600 dark:border-brand-400 dark:text-brand-400 font-bold bg-brand-50/50 dark:bg-brand-950/30' 
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 font-medium'"
-          class="pb-2.5 pt-2 px-4 border-b-2 rounded-t-xl text-xs transition-all cursor-pointer flex items-center gap-2"
+          class="min-h-[44px] pb-2.5 pt-2 px-4 border-b-2 rounded-t-xl text-xs transition-all cursor-pointer inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
-          <i class="fa-solid fa-trash"></i>
+          <i class="fa-solid fa-trash" aria-hidden="true"></i>
           <span>Papelera</span>
         </button>
       </div>
@@ -195,52 +199,59 @@
                   }
                 </td>
 
-                <!-- Action Buttons: Edit/Toggle/Delete vs Restore -->
+                <!-- Action Buttons: Edit/Toggle/Delete vs Restore (>= 44x44px touch targets) -->
                 <td class="py-3 px-4 text-right">
-                  <div class="flex items-center justify-end gap-1.5">
+                  <div class="flex items-center justify-end gap-2">
                     @if (currentTab === 'trash') {
                       <!-- Botón único para Restaurar -->
                       <button 
+                        type="button"
                         (click)="restoreProperty(prop.id, prop.title)"
                         title="Restaurar Publicación"
-                        class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-emerald-950/40 dark:hover:bg-emerald-600 dark:text-emerald-300 rounded-xl transition-all cursor-pointer font-bold text-xs flex items-center gap-1.5 shadow-sm"
+                        class="min-h-[44px] px-3.5 py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-emerald-950/40 dark:hover:bg-emerald-600 dark:text-emerald-300 rounded-xl transition-all cursor-pointer font-bold text-xs inline-flex items-center gap-1.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       >
-                        <i class="fa-solid fa-rotate-left"></i>
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                         <span>Restaurar</span>
                       </button>
                     } @else {
                       <!-- Editar -->
                       <button 
+                        type="button"
+                        aria-label="Editar publicación"
                         (click)="editProperty(prop.id)"
                         title="Editar Publicación"
-                        class="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 rounded-xl transition-colors cursor-pointer text-xs"
+                        class="w-11 h-11 flex items-center justify-center bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-brand-400 rounded-xl transition-colors cursor-pointer text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                       >
-                        <i class="fa-solid fa-pen-to-square"></i>
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                       </button>
 
                       <!-- Pausar / Activar (Dinámico) -->
                       <button 
+                        type="button"
+                        [attr.aria-label]="prop.status === 1 ? 'Pausar publicación' : 'Activar publicación'"
                         (click)="toggleStatus(prop)"
                         [title]="prop.status === 1 ? 'Pausar Publicación (Ocultar)' : 'Activar Publicación (Mostrar)'"
                         [ngClass]="prop.status === 1 
                           ? 'bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300' 
                           : 'bg-amber-100 hover:bg-emerald-100 text-amber-700 hover:text-emerald-700 dark:bg-amber-900/50 dark:hover:bg-emerald-900/50 dark:text-amber-400 dark:hover:text-emerald-400'"
-                        class="w-8 h-8 flex items-center justify-center rounded-xl transition-colors cursor-pointer text-xs"
+                        class="w-11 h-11 flex items-center justify-center rounded-xl transition-colors cursor-pointer text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                       >
                         @if (prop.status === 1) {
-                          <i class="fa-solid fa-eye"></i>
+                          <i class="fa-solid fa-eye" aria-hidden="true"></i>
                         } @else {
-                          <i class="fa-solid fa-eye-slash"></i>
+                          <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
                         }
                       </button>
 
                       <!-- Eliminar -->
                       <button 
+                        type="button"
+                        aria-label="Eliminar publicación"
                         (click)="deleteProperty(prop.id, prop.title)"
                         title="Eliminar Publicación"
-                        class="w-8 h-8 flex items-center justify-center bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white dark:bg-rose-950/40 dark:hover:bg-rose-600 dark:text-rose-300 rounded-xl transition-colors cursor-pointer text-xs"
+                        class="w-11 h-11 flex items-center justify-center bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white dark:bg-rose-950/40 dark:hover:bg-rose-600 dark:text-rose-300 rounded-xl transition-colors cursor-pointer text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                       >
-                        <i class="fa-solid fa-trash"></i>
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
                       </button>
                     }
                   </div>

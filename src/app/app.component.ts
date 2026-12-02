@@ -17,11 +17,14 @@ export class AppComponent implements OnInit {
   private titleService = inject(Title);
   private metaService = inject(Meta);
 
+  private readonly themeStorageKey = 'rentalsync-theme';
+
   get siteName() { return this.tenantService.tenant.siteName; }
   get cityName() { return this.tenantService.tenant.city; }
   get provinceName() { return this.tenantService.tenant.province; }
   get country() { return this.tenantService.tenant.country; }
   get apartmentLabel() { return this.tenantService.tenant.dialect.apartment; }
+  get supportsCommercial() { return this.tenantService.tenant.supportsCommercial; }
   
   isDarkMode = false;
   isBrowser = false;
@@ -29,8 +32,13 @@ export class AppComponent implements OnInit {
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
     this.isBrowser = isPlatformBrowser(platformId);
     if (this.isBrowser) {
-      this.isDarkMode = document.documentElement.classList.contains('dark') ||
-        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const savedTheme = localStorage.getItem(this.themeStorageKey);
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        this.isDarkMode = savedTheme === 'dark';
+      } else {
+        this.isDarkMode = document.documentElement.classList.contains('dark') ||
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
       this.updateDarkModeClass();
     }
   }
@@ -39,15 +47,20 @@ export class AppComponent implements OnInit {
     // Seteamos el título de la pestaña y la descripción SEO dinámicamente
     this.titleService.setTitle(`${this.siteName} - Portal Alquileres`);
     
+    const categoriesCopy = this.supportsCommercial
+      ? `casas, ${this.apartmentLabel.toLowerCase()}s y locales comerciales`
+      : `casas, ${this.apartmentLabel.toLowerCase()}s, habitaciones y residencias estudiantiles`;
+
     this.metaService.updateTag({ 
       name: 'description', 
-      content: `Busca y encuentra los mejores alquileres de casas, ${this.apartmentLabel.toLowerCase()}s y locales comerciales en ${this.cityName}, ${this.provinceName}, ${this.country}. Plataforma administrada.` 
+      content: `Busca y encuentra los mejores alquileres de ${categoriesCopy} en ${this.cityName}, ${this.provinceName}, ${this.country}. Plataforma administrada.` 
     });
   }
 
   toggleDarkMode(): void {
     this.isDarkMode = !this.isDarkMode;
     if (this.isBrowser) {
+      localStorage.setItem(this.themeStorageKey, this.isDarkMode ? 'dark' : 'light');
       this.updateDarkModeClass();
     }
   }
